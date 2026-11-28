@@ -37,6 +37,25 @@ button.p:disabled{opacity:.6}
 .dc span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dc button{background:none;border:0;color:var(--dn);font-size:16px;cursor:pointer;padding:0 2px}
 .docs{margin-top:10px}
+.seg{display:flex;gap:6px;margin:0 0 14px}
+.seg button{flex:1;padding:8px 4px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--ac2);color:var(--ac);border-color:var(--ac);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--ac2);color:var(--ac);padding:6px 12px;border-radius:99px;margin:0 6px 6px 0;font-size:14px}
+.chip button{background:none;border:0;color:var(--dn);cursor:pointer;padding:0;font-size:13px}
+.pick{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pick.tap{cursor:pointer}
+.pick small{display:block;color:var(--mu);font-size:12px}
+.pick .del{margin:0}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-top:6px}
+.kv span{color:var(--mu)}.kv b{text-align:right;font-weight:500}
+.age{background:var(--ac2);color:var(--ac);padding:2px 10px;border-radius:99px;font-weight:600}
+details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--ac);font-weight:600}
+.si{border-top:1px solid var(--bd);padding:8px 0;font-size:14px;display:flex;gap:8px;justify-content:space-between;align-items:flex-start}
+.si small{color:var(--mu);display:block}
+.si button{background:none;border:0;color:var(--dn);cursor:pointer;font-size:15px;padding:0 2px}
+.addr{display:flex;gap:8px}.addr input{flex:1}
+.addr button{flex:0 0 auto}
+.sumr{font-size:13px;color:var(--mu);margin:14px 0 12px}
 .it{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
 .pics{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
 .pics.one{grid-template-columns:1fr}
@@ -77,7 +96,7 @@ function go(){var p=$("pw").value;if(!p)return;$("go").disabled=true;$("go").tex
 call({action:"semak"}).then(function(){try{if($("rm").checked)localStorage.setItem("kh_pw",p)}catch(e){}home()}).catch(function(e){$("lm").textContent=e.message;$("go").disabled=false;$("go").textContent="Masuk"})}
 $("go").onclick=go;$("pw").onkeydown=function(e){if(e.key==="Enter")go()}}
 function shrink(f,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=900,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.72))};im.onerror=function(){cb(null)};im.src=r.result};r.onerror=function(){cb(null)};r.readAsDataURL(f)}
-function home(){$("app").innerHTML='<h1>PERIHAL KHATIMI</h1><p class="sub">Pilih menu</p><button class="menu" id="m1"><small>MENU 1</small><b>ARKIB MEMORI &amp; DOKUMEN</b></button><a class="menu" href="'+PERBELANJAAN+'"><small>MENU 2</small><b>PERBELANJAAN KHATIMI</b></a><button class="b" id="lo" style="width:100%;margin-top:6px">Log keluar</button>';$("lo").onclick=function(){forget();login()};$("m1").onclick=function(){rekod()}}
+function home(){$("app").innerHTML='<h1>PERIHAL KHATIMI</h1><p class="sub">Pilih menu</p><button class="menu" id="m1"><small>MENU 1</small><b>ARKIB MEMORI &amp; DOKUMEN</b></button><a class="menu" href="'+PERBELANJAAN+'"><small>MENU 2</small><b>PERBELANJAAN KHATIMI</b></a><button class="menu" id="m3"><small>MENU 3</small><b>ASET DAN PENGURUSAN</b></button><button class="b" id="lo" style="width:100%;margin-top:6px">Log keluar</button>';$("lo").onclick=function(){forget();login()};$("m1").onclick=function(){rekod()};$("m3").onclick=function(){asetDaftar()}}
 function head(on){return '<div class="top"><button id="hm">‹ Menu</button></div><h2>ARKIB MEMORI &amp; DOKUMEN</h2><div class="tabs"><button id="tr" class="'+(on=="r"?"on":"")+'">Perekodan</button><button id="tl" class="'+(on=="l"?"on":"")+'">Laporan</button></div>'}
 function wire(){$("hm").onclick=home;$("tr").onclick=function(){rekod()};$("tl").onclick=laporan}
 function total(){return oldIds.length-rmIds.length+newP.length}
@@ -95,18 +114,12 @@ oldIds.forEach(function(id){if(rmIds.indexOf(id)<0)h+='<div class="ph"><img src=
 newP.forEach(function(u,i){h+='<div class="ph"><img src="'+u+'" alt=""><i>baharu</i><button data-n="'+i+'">✕</button></div>'});
 $("gal").innerHTML=h;$("hint").textContent=total()?total()+" gambar (maksimum "+MAXP+")":"";
 document.querySelectorAll("#gal button").forEach(function(b){b.onclick=function(){if(b.dataset.o)rmIds.push(b.dataset.o);else newP.splice(Number(b.dataset.n),1);gal()}})}
-function rekod(it){var ed=!!(it&&it.id);newP=[];rmIds=[];newD=[];rmD=[];pending=0;oldIds=ed?ids(it.photo):[];oldD=ed?(it.docs||[]):[];
+function attReset(it){newP=[];rmIds=[];newD=[];rmD=[];pending=0;oldIds=it?ids(it.photo):[];oldD=it?(it.docs||[]):[]}
+function rekod(it){var ed=!!(it&&it.id);attReset(ed?it:null);
 $("app").innerHTML=head("r")+(ed?'<div class="edn">✏️ Menyunting peristiwa. Gambar dan dokumen baharu akan <b>ditambah</b> kepada yang sedia ada. Tekan "Perekodan" untuk batal.</div>':"")+
-'<label>TARIKH</label><input type="date" id="d" value="'+(ed?esc(it.date):today())+'"><label>JENIS MEMORI &amp; KENANGAN</label><select id="t">'+opts(ed?it.type:"")+'</select><label>KETERANGAN</label><textarea id="k" placeholder="Contoh: Hari lahir Yaya">'+(ed?esc(it.desc||""):"")+'</textarea><label>GAMBAR &amp; DOKUMEN</label><div class="row three"><button class="b" id="bc">📷 Kamera</button><button class="b" id="bg">🖼️ Galeri</button><button class="b" id="bd">📄 Dokumen</button></div><input type="file" id="fc" accept="image/*" capture="environment" hidden><input type="file" id="fg" accept="image/*" multiple hidden><input type="file" id="fd" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,application/pdf" multiple hidden><div class="gal" id="gal"></div><div class="hint" id="hint"></div><div class="docs" id="dlist"></div><div class="hint">Dokumen: PDF, Word, Excel, PowerPoint, teks (maksimum '+MAXMB+' MB sekeping)</div><button class="p" id="sv">'+(ed?"Simpan Perubahan":"Simpan Peristiwa")+'</button>';
-wire();gal();
-function got(e){var fs=Array.prototype.slice.call(e.target.files);e.target.value="";
-fs.forEach(function(f){if(total()+pending>=MAXP){toast("Maksimum "+MAXP+" gambar");return}
-pending++;shrink(f,function(u){pending--;if(u&&total()<MAXP)newP.push(u);gal()})})}
-function gotD(e){var fs=Array.prototype.slice.call(e.target.files);e.target.value="";
-fs.forEach(function(f){if(dcount()+pending>=MAXD){toast("Maksimum "+MAXD+" dokumen");return}
-pending++;readDoc(f,function(d){pending--;if(d&&dcount()<MAXD)newD.push(d);dl()})})}
-$("bc").onclick=function(){$("fc").click()};$("bg").onclick=function(){$("fg").click()};$("bd").onclick=function(){$("fd").click()};
-$("fc").onchange=got;$("fg").onchange=got;$("fd").onchange=gotD;
+'<label>TARIKH</label><input type="date" id="d" value="'+(ed?esc(it.date):today())+'"><label>JENIS MEMORI &amp; KENANGAN</label><select id="t">'+opts(ed?it.type:"")+'</select><label>KETERANGAN</label><textarea id="k" placeholder="Contoh: Hari lahir Yaya">'+(ed?esc(it.desc||""):"")+'</textarea>'+attHTML()+'<button class="p" id="sv">'+(ed?"Simpan Perubahan":"Simpan Peristiwa")+'</button>';
+wire();attWire();
+
 $("sv").onclick=function(){var k=$("k").value.trim(),d=$("d").value;
 if(pending>0){toast("Tunggu gambar diproses...");return}
 if(!d){toast("Sila pilih tarikh");return}if(!k&&!total()&&!dcount()){toast("Isi keterangan, gambar atau dokumen");return}
@@ -126,5 +139,104 @@ document.querySelectorAll(".ed").forEach(function(b){b.onclick=function(){var it
 document.querySelectorAll(".del").forEach(function(b){b.onclick=function(){if(confirm("Padam peristiwa ini?"))call({action:"padam",id:b.dataset.id}).then(function(){DATA=DATA.filter(function(x){return x.id!==b.dataset.id});draw();toast("Dipadam")}).catch(function(e){err(e)})}})}
 ["a","z","s","t"].forEach(function(i){$(i).oninput=draw});
 load().then(function(r){DATA=r||[];draw()}).catch(function(e){if(e.auth)login(e.message);else $("c").textContent="Ralat memuatkan data: "+e.message})}
+
+function attHTML(){return '<label>GAMBAR &amp; DOKUMEN</label><div class="row three"><button class="b" id="bc">📷 Kamera</button><button class="b" id="bg">🖼️ Galeri</button><button class="b" id="bd">📄 Dokumen</button></div><input type="file" id="fc" accept="image/*" capture="environment" hidden><input type="file" id="fg" accept="image/*" multiple hidden><input type="file" id="fd" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,application/pdf" multiple hidden><div class="gal" id="gal"></div><div class="hint" id="hint"></div><div class="docs" id="dlist"></div><div class="hint">Dokumen: PDF, Word, Excel, PowerPoint, teks (maksimum '+MAXMB+' MB sekeping)</div>'}
+function attWire(){
+function got(e){var fs=Array.prototype.slice.call(e.target.files);e.target.value="";
+fs.forEach(function(f){if(total()+pending>=MAXP){toast("Maksimum "+MAXP+" gambar");return}
+pending++;shrink(f,function(u){pending--;if(u&&total()<MAXP)newP.push(u);gal()})})}
+function gotD(e){var fs=Array.prototype.slice.call(e.target.files);e.target.value="";
+fs.forEach(function(f){if(dcount()+pending>=MAXD){toast("Maksimum "+MAXD+" dokumen");return}
+pending++;readDoc(f,function(d){pending--;if(d&&dcount()<MAXD)newD.push(d);dl()})})}
+$("bc").onclick=function(){$("fc").click()};$("bg").onclick=function(){$("fg").click()};$("bd").onclick=function(){$("fd").click()};
+$("fc").onchange=got;$("fg").onchange=got;$("fd").onchange=gotD;gal()}
+function picsHTML(x){var p=ids(x.photo);return p.length?'<div class="pics'+(p.length==1?" one":"")+'">'+p.map(function(id){return '<a href="'+thumb(id,1600)+'" target="_blank"><img loading="lazy" src="'+thumb(id,600)+'" alt=""></a>'}).join("")+'</div>':""}
+
+// ================= ASET DAN PENGURUSAN =================
+var AS={jenis:[],aset:[],servis:[]},PS="servis",SEL="";
+var CARA=["Dibeli","Diperolehi (hadiah/pemberian)"];
+function fmt(n){return "RM "+Number(n||0).toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function optsL(list,sel,all){return (all?'<option value="">Semua</option>':"")+list.map(function(x){return "<option"+(x===sel?" selected":"")+">"+esc(x)+"</option>"}).join("")}
+function umur(d){if(!d)return "-";var p=String(d).split("-");if(p.length<3)return "-";var n=new Date(),y=n.getFullYear()-Number(p[0]),m=n.getMonth()+1-Number(p[1]),dd=n.getDate()-Number(p[2]);if(dd<0)m--;if(m<0){y--;m+=12}
+if(y<0)return "Tarikh akan datang";
+if(y===0&&m===0){var days=Math.max(0,Math.floor((n-new Date(Number(p[0]),Number(p[1])-1,Number(p[2])))/864e5));return days+" hari"}
+return (y?y+" tahun":"")+(y&&m?" ":"")+(m?m+" bulan":"")}
+function headA(on){return '<div class="top"><button id="hm">‹ Menu</button></div><h2>ASET DAN PENGURUSAN</h2><div class="tabs"><button id="ta" class="'+(on=="a"?"on":"")+'">Daftar Aset</button><button id="tp" class="'+(on=="p"?"on":"")+'">Pengurusan</button><button id="tl" class="'+(on=="l"?"on":"")+'">Laporan</button></div>'}
+function wireA(){$("hm").onclick=home;$("ta").onclick=function(){asetDaftar()};$("tp").onclick=function(){asetUrus()};$("tl").onclick=asetLaporan}
+function aload(on,fn){$("app").innerHTML=headA(on)+'<p class="note">Memuatkan...</p>';wireA();
+call({action:"aset_list"}).then(function(j){AS=j.data;fn()}).catch(function(e){if(e.auth)login(e.message);else{$("app").innerHTML=headA(on)+'<p class="note">Ralat memuatkan data: '+esc(e.message)+'</p>';wireA()}})}
+function afind(id){return AS.aset.filter(function(a){return a.id===id})[0]}
+function acari(q){q=(q||"").toLowerCase();return AS.aset.filter(function(a){return !q||(a.nama+" "+a.jenis+" "+(a.spec||"")).toLowerCase().indexOf(q)>-1}).sort(function(p,q2){return p.nama.toLowerCase()<q2.nama.toLowerCase()?-1:1})}
+
+function asetDaftar(it){if(it)aform(it);else aload("a",function(){aform()})}
+function aform(it){var ed=!!(it&&it.id);attReset(ed?it:null);
+$("app").innerHTML=headA("a")+(ed?'<div class="edn">✏️ Menyunting aset. Gambar dan dokumen baharu akan <b>ditambah</b> kepada yang sedia ada. Tekan "Daftar Aset" untuk batal.</div>':"")+
+'<label>JENIS ASET</label><select id="aj">'+optsL(AS.jenis,ed?it.jenis:"")+'</select>'+
+'<label>NAMA ASET</label><input id="an" placeholder="Contoh: TV Samsung 55 inci" value="'+(ed?esc(it.nama):"")+'">'+
+'<div class="row"><div><label>TARIKH DIPEROLEHI</label><input type="date" id="ad" value="'+(ed?esc(it.date):today())+'"></div><div><label>HARGA (RM)</label><input type="number" id="ah" inputmode="decimal" step="0.01" min="0" placeholder="0.00" value="'+(ed&&it.harga?it.harga:"")+'"></div></div>'+
+'<label>CARA PEROLEHAN</label><select id="ac">'+optsL(CARA,ed?it.cara:"")+'</select>'+
+'<label>SPESIFIKASI / CATATAN</label><textarea id="as" placeholder="Jenama, model, saiz, no. siri, tempoh jaminan...">'+(ed?esc(it.spec||""):"")+'</textarea>'+
+attHTML()+'<button class="p" id="sv">'+(ed?"Simpan Perubahan":"Simpan Aset")+'</button>';
+wireA();attWire();
+$("sv").onclick=function(){var nm=$("an").value.trim(),d=$("ad").value;
+if(pending>0){toast("Tunggu fail diproses...");return}
+if(!AS.jenis.length){toast("Tambah jenis aset dahulu di Pengurusan");return}
+if(!nm){toast("Sila isi nama aset");return}if(!d){toast("Sila pilih tarikh");return}
+$("sv").disabled=true;$("sv").textContent="Menyimpan...";
+var o={action:ed?"aset_kemaskini":"aset_simpan",id:ed?it.id:"",jenis:$("aj").value,nama:nm,date:d,harga:$("ah").value,cara:$("ac").value,spec:$("as").value.trim(),photos:newP,removeIds:rmIds,docs:newD,removeDocIds:rmD};
+call(o).then(function(){toast(ed?"Dikemaskini ✓":"Disimpan ✓");if(ed)asetLaporan();else aform()}).catch(function(e){err(e);if($("sv")){$("sv").disabled=false;$("sv").textContent=ed?"Simpan Perubahan":"Simpan Aset"}})}}
+
+function asetUrus(){aload("p",urusDraw)}
+function urusDraw(){
+var h=headA("p")+'<div class="seg"><button id="s1" class="'+(PS=="jenis"?"on":"")+'">Tambah Jenis</button><button id="s2" class="'+(PS=="servis"?"on":"")+'">Penyelenggaraan</button><button id="s3" class="'+(PS=="buang"?"on":"")+'">Buang Aset</button></div>';
+if(PS=="jenis"){
+h+='<label>TAMBAH JENIS ITEM BAHARU</label><div class="addr"><input id="nj" placeholder="Contoh: Mesin basuh"><button class="b" id="aj1">+ Tambah</button></div><label>SENARAI JENIS</label><div id="jl">'+
+AS.jenis.map(function(x){var u=AS.aset.filter(function(a){return a.jenis===x}).length;return '<span class="chip">'+esc(x)+(u?' <small>('+u+')</small>':' <button data-j="'+esc(x)+'">✕</button>')+'</span>'}).join("")+'</div><div class="hint">Jenis yang sedang digunakan oleh aset (nombor dalam kurungan) tidak boleh dibuang.</div>'}
+else if(PS=="servis"){
+var a=SEL?afind(SEL):null;
+if(!a){SEL="";h+='<label>CARI ASET</label><input type="search" id="sq" placeholder="Nama atau jenis aset..."><div id="sl" style="margin-top:12px"></div>'}
+else{var sv=AS.servis.filter(function(x){return x.asetId===a.id}).sort(function(p,q){return q.date<p.date?-1:q.date>p.date?1:0});
+h+='<div class="pick"><div><b>'+esc(a.nama)+'</b><small>'+esc(a.jenis)+' · usia '+umur(a.date)+'</small></div><button class="b" id="sx">Tukar</button></div>'+
+'<label>TARIKH PENYELENGGARAAN</label><input type="date" id="sd" value="'+today()+'"><label>LAPORAN</label><textarea id="sr" placeholder="Apa yang dilakukan / dibaiki / diganti..."></textarea><label>KOS (RM, jika ada)</label><input type="number" id="sk" inputmode="decimal" step="0.01" min="0" placeholder="0.00"><button class="p" id="ss">Simpan Penyelenggaraan</button>'+
+'<label style="margin-top:22px">SEJARAH ('+sv.length+')</label>'+(sv.length?sv.map(function(x){return '<div class="si"><div><b style="font-weight:600">'+esc(x.date)+'</b>'+(x.kos?' · '+fmt(x.kos):"")+'<small style="color:var(--tx);white-space:pre-wrap">'+esc(x.laporan)+'</small></div><button data-sv="'+esc(x.id)+'">✕</button></div>'}).join(""):'<p class="note">Belum ada rekod penyelenggaraan.</p>')}}
+else{h+='<label>CARI ASET UNTUK DIBUANG</label><input type="search" id="sq" placeholder="Nama atau jenis aset..."><div id="sl" style="margin-top:12px"></div>'}
+$("app").innerHTML=h;wireA();
+$("s1").onclick=function(){PS="jenis";urusDraw()};$("s2").onclick=function(){PS="servis";urusDraw()};$("s3").onclick=function(){PS="buang";urusDraw()};
+if(PS=="jenis"){
+$("aj1").onclick=function(){var n=$("nj").value.trim();if(!n){toast("Taip nama jenis");return}$("aj1").disabled=true;
+call({action:"jenis_tambah",nama:n}).then(function(){AS.jenis.push(n);toast("Ditambah ✓");urusDraw()}).catch(function(e){err(e);if($("aj1"))$("aj1").disabled=false})};
+document.querySelectorAll("#jl button").forEach(function(b){b.onclick=function(){var n=b.dataset.j;if(confirm('Buang jenis "'+n+'"?'))call({action:"jenis_padam",nama:n}).then(function(){AS.jenis=AS.jenis.filter(function(x){return x!==n});toast("Dibuang");urusDraw()}).catch(err)}})}
+else if(PS=="servis"&&a){
+$("sx").onclick=function(){SEL="";urusDraw()};
+$("ss").onclick=function(){var d=$("sd").value,r=$("sr").value.trim();if(!d){toast("Pilih tarikh");return}if(!r){toast("Isi laporan");return}
+$("ss").disabled=true;$("ss").textContent="Menyimpan...";
+var o={action:"servis_simpan",asetId:a.id,date:d,laporan:r,kos:$("sk").value};
+call(o).then(function(j){AS.servis.push({id:j.id,asetId:a.id,date:d,laporan:r,kos:Number(o.kos)||0,ts:""});toast("Disimpan ✓");urusDraw()}).catch(function(e){err(e);if($("ss")){$("ss").disabled=false;$("ss").textContent="Simpan Penyelenggaraan"}})};
+document.querySelectorAll("[data-sv]").forEach(function(b){b.onclick=function(){if(confirm("Padam rekod penyelenggaraan ini?"))call({action:"servis_padam",id:b.dataset.sv}).then(function(){AS.servis=AS.servis.filter(function(x){return x.id!==b.dataset.sv});toast("Dipadam");urusDraw()}).catch(err)}})}
+else{
+function lst(){var r=acari($("sq").value);$("sl").innerHTML=r.length?r.slice(0,30).map(function(x){return '<div class="pick'+(PS=="servis"?" tap":"")+'" data-id="'+esc(x.id)+'"><div><b>'+esc(x.nama)+'</b><small>'+esc(x.jenis)+' · diperoleh '+esc(x.date)+'</small></div>'+(PS=="buang"?'<button class="del" data-d="'+esc(x.id)+'">Padam</button>':"")+'</div>'}).join(""):'<p class="note">Tiada aset dijumpai.</p>';
+if(PS=="servis")document.querySelectorAll("#sl .pick").forEach(function(p){p.onclick=function(){SEL=p.dataset.id;urusDraw();window.scrollTo(0,0)}});
+else document.querySelectorAll("#sl [data-d]").forEach(function(b){b.onclick=function(){var x=afind(b.dataset.d);if(x&&confirm('Padam aset "'+x.nama+'"? Rekod penyelenggaraan, gambar dan dokumennya turut dipadam.'))call({action:"aset_padam",id:x.id}).then(function(){AS.aset=AS.aset.filter(function(y){return y.id!==x.id});AS.servis=AS.servis.filter(function(y){return y.asetId!==x.id});toast("Aset dipadam");lst()}).catch(err)}})}
+$("sq").oninput=lst;lst()}}
+
+function asetLaporan(){aload("l",function(){
+$("app").innerHTML=headA("l")+'<label>JENIS</label><select id="lj">'+optsL(AS.jenis,"",true)+'</select><label>CARI</label><input type="search" id="lq" placeholder="Nama, jenama, spesifikasi..."><div class="sumr" id="lc"></div><div id="ll"></div>';
+wireA();
+function draw(){var t=$("lj").value,q=$("lq").value.toLowerCase();
+var r=AS.aset.filter(function(a){return(!t||a.jenis===t)&&(!q||(a.nama+" "+(a.spec||"")).toLowerCase().indexOf(q)>-1)}).sort(function(p,q2){return q2.date<p.date?-1:q2.date>p.date?1:0});
+var sum=r.reduce(function(s,a){return s+(a.harga||0)},0);
+$("lc").textContent=r.length+" aset · jumlah nilai perolehan "+fmt(sum);
+$("ll").innerHTML=r.length?r.map(function(x){var sv=AS.servis.filter(function(s){return s.asetId===x.id}).sort(function(p,q2){return q2.date<p.date?-1:q2.date>p.date?1:0});
+return '<div class="it"><div class="meta"><b style="color:var(--tx);font-size:16px">'+esc(x.nama)+'</b><span class="tag">'+esc(x.jenis)+'</span></div>'+
+'<div class="kv"><span>Diperoleh</span><b>'+esc(x.date)+(x.cara?' · '+esc(x.cara):"")+'</b></div>'+
+'<div class="kv"><span>Harga</span><b>'+(x.harga?fmt(x.harga):"-")+'</b></div>'+
+'<div class="kv"><span>Usia aset</span><b class="age">'+umur(x.date)+'</b></div>'+
+'<div class="kv"><span>Diselenggara terakhir</span><b>'+(sv.length?esc(sv[0].date)+' ('+sv.length+' kali)':"Belum pernah")+'</b></div>'+
+(x.spec?'<p>'+esc(x.spec)+'</p>':"")+picsHTML(x)+dlinks(x)+
+(sv.length?'<details><summary>Sejarah penyelenggaraan ('+sv.length+')</summary>'+sv.map(function(s){return '<div class="si"><div><b style="font-weight:600">'+esc(s.date)+'</b>'+(s.kos?' · '+fmt(s.kos):"")+'<small style="color:var(--tx);white-space:pre-wrap">'+esc(s.laporan)+'</small></div></div>'}).join("")+'</details>':"")+
+'<div class="act"><button class="ea" data-id="'+esc(x.id)+'">✏️ Sunting</button></div></div>'}).join(""):'<p class="note">Tiada aset dijumpai.</p>';
+document.querySelectorAll(".ea").forEach(function(b){b.onclick=function(){var it=afind(b.dataset.id);if(it){asetDaftar(it);window.scrollTo(0,0)}}})}
+$("lj").oninput=draw;$("lq").oninput=draw;draw()})}
+
 if(PW){$("app").innerHTML='<p class="sub" style="margin-top:80px">Memuatkan...</p>';call({action:"semak"}).then(home).catch(function(e){login(e.auth?e.message:"Tiada sambungan: "+e.message)})}else login();
 </script></body></html>
