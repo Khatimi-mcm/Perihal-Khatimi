@@ -74,7 +74,7 @@ details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--ac);fo
 </style></head><body><div class="w" id="app"></div><div class="toast" id="toast"></div>
 <script>
 var API="https://script.google.com/macros/s/AKfycbw8oj5z2EWh4W97daQnheHjDZEy9F1MSvkICTAEqK6eYTEvE5StJ-zPkno378zrWNfM/exec";
-var PERBELANJAAN="https://khatimi-mcm.github.io/Perbelanjaan-Khatimi";
+var PERBELANJAAN="belanja.html";
 var TYPES=["Keluarga","Saudara mara","Event","Pekerjaan","Fitness","Ilmu/Kemahiran","Dokumentasi","Lain-lain"];
 var MAXP=10;
 var newP=[],oldIds=[],rmIds=[],newD=[],oldD=[],rmD=[],pending=0,DATA=[];
@@ -86,14 +86,15 @@ function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";setTi
 function opts(sel,all){return (all?'<option value="">Semua</option>':"")+TYPES.map(function(x){return "<option"+(x===sel?" selected":"")+">"+x+"</option>"}).join("")}
 function thumb(id,w){return "https://drive.google.com/thumbnail?id="+encodeURIComponent(id)+"&sz=w"+(w||600)}
 function ids(s){return s?String(s).split(",").filter(Boolean):[]}
-var PW="";try{PW=localStorage.getItem("kh_pw")||""}catch(e){}
-function forget(){PW="";try{localStorage.removeItem("kh_pw")}catch(e){}}
+var PW="";try{PW=localStorage.getItem("kh_pw")||sessionStorage.getItem("kh_pw_s")||""}catch(e){}
+function sess(){try{sessionStorage.setItem("kh_pw_s",PW)}catch(e){}}
+function forget(){PW="";try{localStorage.removeItem("kh_pw");sessionStorage.removeItem("kh_pw_s")}catch(e){}}
 function call(o){o.pw=PW;return fetch(API,{method:"POST",body:JSON.stringify(o)}).then(function(r){return r.json()}).then(function(j){if(!j.ok){if(j.auth)forget();var e=new Error(j.error||"Gagal");e.auth=!!j.auth;throw e}return j})}
 function load(){return call({action:"list"}).then(function(j){return j.data})}
 function err(e){if(e.auth)login(e.message);else toast("Ralat: "+e.message)}
 function login(msg){$("app").innerHTML='<h1>PERIHAL KHATIMI</h1><p class="sub">Sila masukkan kata laluan</p><input type="password" id="pw" placeholder="Kata laluan" autocomplete="current-password"><label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px"><input type="checkbox" id="rm" style="width:auto"> Ingat pada peranti ini</label><button class="p" id="go">Masuk</button><div class="note" id="lm">'+esc(msg||"")+'</div>';
 function go(){var p=$("pw").value;if(!p)return;$("go").disabled=true;$("go").textContent="Menyemak...";PW=p;
-call({action:"semak"}).then(function(){try{if($("rm").checked)localStorage.setItem("kh_pw",p)}catch(e){}home()}).catch(function(e){$("lm").textContent=e.message;$("go").disabled=false;$("go").textContent="Masuk"})}
+call({action:"semak"}).then(function(){try{if($("rm").checked)localStorage.setItem("kh_pw",p)}catch(e){}sess();home()}).catch(function(e){$("lm").textContent=e.message;$("go").disabled=false;$("go").textContent="Masuk"})}
 $("go").onclick=go;$("pw").onkeydown=function(e){if(e.key==="Enter")go()}}
 function shrink(f,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=900,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.72))};im.onerror=function(){cb(null)};im.src=r.result};r.onerror=function(){cb(null)};r.readAsDataURL(f)}
 function home(){$("app").innerHTML='<h1>PERIHAL KHATIMI</h1><p class="sub">Pilih menu</p><button class="menu" id="m1"><small>MENU 1</small><b>ARKIB MEMORI &amp; DOKUMEN</b></button><a class="menu" href="'+PERBELANJAAN+'"><small>MENU 2</small><b>PERBELANJAAN KHATIMI</b></a><button class="menu" id="m3"><small>MENU 3</small><b>ASET DAN PENGURUSAN</b></button><button class="b" id="lo" style="width:100%;margin-top:6px">Log keluar</button>';$("lo").onclick=function(){forget();login()};$("m1").onclick=function(){rekod()};$("m3").onclick=function(){asetDaftar()}}
@@ -238,5 +239,5 @@ return '<div class="it"><div class="meta"><b style="color:var(--tx);font-size:16
 document.querySelectorAll(".ea").forEach(function(b){b.onclick=function(){var it=afind(b.dataset.id);if(it){asetDaftar(it);window.scrollTo(0,0)}}})}
 $("lj").oninput=draw;$("lq").oninput=draw;draw()})}
 
-if(PW){$("app").innerHTML='<p class="sub" style="margin-top:80px">Memuatkan...</p>';call({action:"semak"}).then(home).catch(function(e){login(e.auth?e.message:"Tiada sambungan: "+e.message)})}else login();
+if(PW){$("app").innerHTML='<p class="sub" style="margin-top:80px">Memuatkan...</p>';call({action:"semak"}).then(function(){sess();home()}).catch(function(e){login(e.auth?e.message:"Tiada sambungan: "+e.message)})}else login();
 </script></body></html>

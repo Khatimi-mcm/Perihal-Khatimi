@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1e3a8a">
+<title>Perbelanjaan Khatimi</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #f4f6f8;
+    color: #1c1e21;
+    margin: 0;
+    padding: 16px;
+  }
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .app-title {
+    font-size: 20px;
+    font-weight: 800;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #0d6efd;
+    margin-top: 0;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e9ecef;
+  }
+  h2 {
+    font-size: 16px;
+    text-transform: uppercase;
+    color: #0d6efd;
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 6px;
+    margin-top: 20px;
+    margin-bottom: 12px;
+  }
+  .section-first {
+    margin-top: 0;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #495057;
+  }
+  input, select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    background-color: #fff;
+    color: #1c1e21;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: #0d6efd;
+  }
+  select:required:invalid { color: #9aa0a6; }
+  select option { color: #1c1e21; }
+  input[type="date"] {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 46px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .item-box {
+    background: #f8f9fa;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    border: 1px solid #e9ecef;
+  }
+  .item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .item-header label {
+    margin-bottom: 0;
+  }
+  .btn-remove-box {
+    background: #ffe5e8;
+    color: #dc3545;
+    border: 1px solid #f5c2c7;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+  .btn-plus {
+    width: 100%;
+    padding: 10px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #0d6efd;
+    background-color: #e7f1ff;
+    border: 1px dashed #0d6efd;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+  .btn-plus:active { background-color: #cfe2ff; }
+
+  .sumber-card {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .sumber-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .sumber-nama {
+    font-size: 14px;
+    font-weight: 800;
+    color: #0a58ca;
+  }
+  .sumber-baki {
+    font-size: 14px;
+    font-weight: 800;
+    color: #198754;
+  }
+  .sumber-baki.negatif {
+    color: #dc3545;
+  }
+  .sumber-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    align-items: end;
+  }
+  .sumber-grid input {
+    margin-bottom: 0;
+    padding: 9px 10px;
+    font-size: 14px;
+  }
+  .sumber-terbelanja-box {
+    background: #ffffff;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #495057;
+    text-align: right;
+  }
+  .tambah-modal-wrap {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #dee2e6;
+  }
+  .tambah-modal-wrap input {
+    margin-bottom: 0;
+    padding: 8px 10px;
+    font-size: 14px;
+    background-color: #fffdf5;
+    border-color: #ffe69c;
+  }
+
+  .adj-wrap {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #dee2e6;
+  }
+  .adj-wrap input {
+    margin-bottom: 0;
+    padding: 8px 10px;
+    font-size: 14px;
+    background-color: #fff5f5;
+    border-color: #f5c2c7;
+  }
+  .modal-row {
+    display: grid;
+    grid-template-columns: 22px 1fr 96px;
+    gap: 4px 6px;
+    align-items: end;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f3ead0;
+  }
+  .modal-row input { margin-bottom: 0; }
+  .modal-no { font-size: 13px; font-weight: 700; color: #495057; }
+  .mf { min-width: 0; }
+  .mini {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    color: #6c757d;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .modal-x { justify-self: end; align-self: center; }
+  .sejarah-box {
+    background: #f0f8f3;
+    border: 1px solid #cfe8d8;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+  }
+  .sejarah-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #198754;
+    margin-bottom: 6px;
+  }
+  .sejarah-row {
+    display: grid;
+    grid-template-columns: 22px 58px 1fr auto 22px;
+    gap: 6px;
+    align-items: center;
+    font-size: 12px;
+    padding: 3px 0;
+    border-bottom: 1px dotted #cfe8d8;
+  }
+  .sejarah-tarikh { color: #6c757d; }
+  .sejarah-sumber { font-weight: 600; word-break: break-word; }
+  .sejarah-jumlah { font-weight: 700; color: #198754; text-align: right; }
+  .sejarah-nota {
+    font-size: 10px;
+    color: #6c757d;
+    margin-top: 6px;
+  }
+  .btn-plus-modal {
+    width: 100%;
+    padding: 7px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #b58100;
+    background-color: #fff8e1;
+    border: 1px dashed #ffc107;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 2px 0 8px;
+  }
+  .btn-kemaskini {
+    background-color: #198754;
+    padding: 11px;
+    font-size: 14px;
+    margin-top: 4px;
+  }
+
+  .summary-box {
+    background: #e7f1ff;
+    padding: 16px;
+    border-radius: 8px;
+    margin-top: 16px;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .jumlah-belanja {
+    font-size: 18px;
+    font-weight: bold;
+    color: #0a58ca;
+  }
+
+  .btn-action {
+    width: 100%;
+    padding: 13px;
+    margin-top: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .btn-action:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .btn-save { background-color: #198754; }
+  .btn-reset { background-color: #6c757d; }
+  .btn-report { background-color: #0d6efd; }
+
+  #bahagianLaporan {
+    display: none;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 2px dashed #dee2e6;
+  }
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .btn-preset {
+    padding: 8px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0a58ca;
+    background-color: #e7f1ff;
+    border: 1px solid #b6d4fe;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .btn-preset:active {
+    background-color: #cfe2ff;
+  }
+  .filter-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 11px;
+  }
+  th, td {
+    border: 1px solid #dee2e6;
+    padding: 6px 4px;
+    text-align: left;
+  }
+  th {
+    background-color: #f1f3f5;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+  .total-row {
+    font-weight: bold;
+    background-color: #e7f1ff;
+  }
+  .excluded-row {
+    opacity: 0.55;
+    background-color: #fafafa;
+  }
+  .badge-dikecualikan {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 700;
+    color: #842029;
+    background-color: #f8d7da;
+    border-radius: 4px;
+    padding: 1px 4px;
+    margin-left: 2px;
+  }
+  .cat-summary-box {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 14px;
+  }
+  .cat-summary-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .cat-summary-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #495057;
+  }
+  .cat-toggle-btns {
+    display: flex;
+    gap: 6px;
+  }
+  .btn-mini {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 5px;
+    border: 1px solid #ced4da;
+    background-color: #ffffff;
+    color: #495057;
+    cursor: pointer;
+  }
+  .btn-mini:active {
+    background-color: #e9ecef;
+  }
+  .cat-summary-table {
+    margin-top: 0;
+    font-size: 12px;
+  }
+  .cat-summary-table th, .cat-summary-table td {
+    padding: 6px 6px;
+  }
+  .chk-kategori {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    cursor: pointer;
+    accent-color: #0d6efd;
+  }
+  .btn-refresh {
+    background-color: #0d6efd;
+    padding: 11px;
+    font-size: 14px;
+    margin-top: 10px;
+  }
+  .btn-copy {
+    background-color: #0dcaf0;
+    color: #000;
+    padding: 11px;
+    font-size: 14px;
+    margin-top: 12px;
+  }
+  .btn-dedup {
+    background-color: #fd7e14;
+    padding: 11px;
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  .btn-delete-range {
+    background-color: #dc3545;
+    padding: 11px;
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  .btn-del-row {
+    background: none;
+    border: none;
+    color: #dc3545;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 0 3px;
+  }
+  .status-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    display: none;
+    white-space: pre-line;
+  }
+  .status-ok {
+    background-color: #d1e7dd;
+    color: #0f5132;
+    display: block;
+  }
+  .status-err {
+    background-color: #f8d7da;
+    color: #842029;
+    display: block;
+  }
+  .status-wait {
+    background-color: #fff3cd;
+    color: #664d03;
+    display: block;
+  }
+
+  /* ===== Tema profesional (override) ===== */
+  :root {
+    --primary: #1d4ed8; --primary-soft: #e8efff; --primary-line: #c7d7fe;
+    --ok: #15803d; --ok-soft: #e6f4ea;
+    --danger: #b91c1c; --danger-soft: #fdecec;
+    --warn: #b45309;
+    --ink: #111827; --muted: #6b7280; --line: #e5e7eb; --bg: #f3f5f9;
+  }
+  body { background: var(--bg); color: var(--ink); padding: 14px 12px 40px; -webkit-text-size-adjust: 100%; }
+  .container { background: transparent; box-shadow: none; padding: 0; max-width: 520px; }
+  .app-title {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #fff; border: none; border-radius: 16px;
+    padding: 18px 16px; font-size: 18px; letter-spacing: 1.2px;
+    margin-bottom: 14px; box-shadow: 0 6px 18px rgba(37,99,235,.25);
+  }
+  .app-title::after {
+    content: "Rekod & pantau perbelanjaan harian";
+    display: block; font-size: 11px; font-weight: 500;
+    letter-spacing: .3px; text-transform: none; opacity: .85; margin-top: 4px;
+  }
+  .card, #bahagianLaporan {
+    background: #fff; border: 1px solid var(--line); border-radius: 16px;
+    padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(16,24,40,.06);
+  }
+  #bahagianLaporan { margin-top: 0; }
+  h2 {
+    font-size: 13px; letter-spacing: .8px; color: var(--ink);
+    border: none; border-left: 4px solid var(--primary);
+    padding: 0 0 0 10px; margin: 18px 0 10px; line-height: 1.2;
+  }
+  h2.section-first, .card > h2:first-child, #bahagianLaporan > h2:first-child { margin-top: 0; }
+  label { font-size: 12px; color: var(--muted); }
+  input, select {
+    border: 1px solid #d1d5db; border-radius: 10px; min-height: 46px;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+  .item-box { background: #f9fafb; border: 1px solid var(--line); border-left: 4px solid var(--primary-line); border-radius: 12px; }
+  .btn-remove-box { background: var(--danger-soft); color: var(--danger); border-color: #f5b5b5; }
+  .btn-plus, .btn-plus-modal { border-radius: 10px; }
+  .btn-plus { color: var(--primary); background: var(--primary-soft); border-color: var(--primary); }
+  .summary-box { background: var(--primary-soft); border: 1px solid var(--primary-line); border-radius: 12px; }
+  .jumlah-belanja { color: #1e3a8a; font-size: 17px; }
+
+  .btn-action {
+    border-radius: 12px; font-weight: 700; letter-spacing: .2px; padding: 14px;
+    transition: transform .06s, filter .15s;
+  }
+  .btn-action:active { transform: scale(.985); filter: brightness(.95); }
+  .btn-save { background: var(--ok); box-shadow: 0 3px 10px rgba(21,128,61,.25); }
+  .btn-reset { background: #fff; color: #374151; border: 1px solid #d1d5db; }
+  .btn-report { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-line); }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .btn-row .btn-action { margin-top: 0; font-size: 14px; }
+  .btn-refresh { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-line); }
+  .btn-copy { background: var(--primary); color: #fff; }
+  .btn-dedup { background: #fff; color: var(--warn); border: 1px solid #f5d0a6; font-size: 13px; }
+  .btn-delete-range { background: #fff; color: var(--danger); border: 1px solid #f5b5b5; font-size: 13px; }
+  .btn-kemaskini { background: var(--ok); }
+  .btn-preset { border-radius: 999px; background: #fff; border-color: var(--primary-line); }
+  .btn-preset:active { background: var(--primary-soft); }
+
+  .overview { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .ov-item { background: #f9fafb; border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; }
+  .ov-baki { grid-column: 1 / -1; background: var(--ok-soft); border-color: #bde3c9; }
+  .ov-baki.negatif { background: var(--danger-soft); border-color: #f5b5b5; }
+  .ov-label { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin: 0 0 4px; }
+  .ov-value { display: block; font-size: 14px; font-weight: 800; white-space: nowrap; }
+  .ov-baki .ov-value { font-size: 20px; color: var(--ok); }
+  .ov-baki.negatif .ov-value { color: var(--danger); }
+
+  .sumber-card {
+    background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--primary);
+    border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,.04); margin-bottom: 12px;
+  }
+  .sumber-nama { color: var(--ink); letter-spacing: .3px; }
+  .sumber-baki { background: var(--ok-soft); color: var(--ok); padding: 4px 10px; border-radius: 999px; font-size: 13px; }
+  .sumber-baki.negatif { background: var(--danger-soft); color: var(--danger); }
+  .sumber-terbelanja-box { background: #f9fafb; border-radius: 10px; }
+  .adj-wrap, .tambah-modal-wrap { border-top: 1px solid var(--line); }
+  .modal-row { border-bottom-color: var(--line); }
+
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 12px; margin-top: 12px; }
+  .table-wrap table { margin-top: 0; min-width: 540px; font-size: 12px; border-collapse: separate; border-spacing: 0; }
+  .table-wrap th, .table-wrap td { border: none; border-bottom: 1px solid var(--line); padding: 9px 8px; }
+  .table-wrap th { background: #f3f4f6; color: var(--muted); font-size: 10px; letter-spacing: .5px; }
+  .table-wrap tbody tr:nth-child(even) { background: #fafafa; }
+  .table-wrap tbody tr.total-row { background: var(--primary-soft); }
+  .table-wrap td.text-right, .cat-summary-table td.text-right { font-variant-numeric: tabular-nums; }
+  .cat-summary-box { background: #f9fafb; border-radius: 12px; border-color: var(--line); }
+  .cat-summary-table th, .cat-summary-table td { border-color: var(--line); }
+
+  .status-box { border-radius: 10px; border-left: 4px solid transparent; font-size: 13px; }
+  .status-ok { background: #ecfdf3; color: #166534; border-left-color: #22c55e; }
+  .status-err { background: var(--danger-soft); color: #991b1b; border-left-color: #ef4444; }
+  .status-wait { background: #fffbeb; color: #92400e; border-left-color: #f59e0b; }
+
+  /* ===== Menu utama (accordion) ===== */
+  .menu-item { background: #fff; border: 1px solid var(--line); border-radius: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(16,24,40,.06); overflow: hidden; }
+  .menu-head {
+    width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+    background: none; border: none; font-family: inherit; font-size: 14px; font-weight: 800;
+    letter-spacing: .5px; text-transform: uppercase; color: var(--ink); text-align: left; cursor: pointer;
+  }
+  .menu-head:active { background: #f9fafb; }
+  .menu-ikon { font-size: 18px; width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; background: var(--primary-soft); border-radius: 10px; }
+  .menu-nama { flex: 1; line-height: 1.25; }
+  .menu-badge { font-size: 12px; font-weight: 800; color: var(--ok); background: var(--ok-soft); padding: 3px 9px; border-radius: 999px; text-transform: none; letter-spacing: 0; white-space: nowrap; }
+  .menu-badge.negatif { color: var(--danger); background: var(--danger-soft); }
+  .menu-chev { font-size: 24px; line-height: 1; color: var(--muted); transition: transform .2s; }
+  .menu-item.terbuka .menu-chev { transform: rotate(90deg); }
+  .menu-item.terbuka .menu-head { border-bottom: 1px solid var(--line); }
+  .menu-body { display: none; padding: 14px 16px 16px; }
+  .menu-item.terbuka .menu-body { display: block; }
+  .sub-label { font-size: 12px; font-weight: 700; color: var(--muted); margin: 6px 0 8px; text-transform: uppercase; letter-spacing: .5px; }
+  .util-blok { background: #f9fafb; border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .util-judul { font-size: 13px; font-weight: 800; color: var(--ink); }
+  .util-nota { font-size: 12px; color: var(--muted); margin: 4px 0 10px; line-height: 1.4; }
+  .util-blok .btn-action { margin-top: 0; }
+  .info-line { font-size: 12px; color: var(--muted); margin-top: 10px; text-align: center; }
+  #toast {
+    display: none; position: fixed; z-index: 50; left: 12px; right: 12px;
+    top: calc(10px + env(safe-area-inset-top, 0px)); max-width: 496px; margin: 0 auto;
+    padding: 12px 14px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    border-left: 4px solid; box-shadow: 0 8px 24px rgba(0,0,0,.18); cursor: pointer;
+  }
+  .toast-ok { background: #ecfdf3; color: #166534; border-left-color: #22c55e; }
+  .toast-err { background: #fdecec; color: #991b1b; border-left-color: #ef4444; }
+  .toast-wait { background: #fffbeb; color: #92400e; border-left-color: #f59e0b; }
+  .kembali-menu { display: inline-block; margin-bottom: 8px; color: var(--primary); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .ang-row { display: grid; grid-template-columns: 22px 1fr 100px 30px; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .ang-row input { margin-bottom: 0; min-height: 42px; padding: 8px 10px; font-size: 15px; }
+  .ang-no { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .ang-x { background: var(--danger-soft); color: var(--danger); border: 1px solid #f5b5b5; border-radius: 8px; height: 32px; font-weight: 700; cursor: pointer; padding: 0; }
+  .ang-ringkas .row { margin: 4px 0; font-size: 14px; }
+  .ang-ringkas .ang-baki { font-size: 18px; font-weight: 800; color: var(--ok); }
+  .ang-ringkas .ang-baki.negatif { color: var(--danger); }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <a href="./" class="kembali-menu">‹ Menu Utama</a>
+  <h1 class="app-title">PERBELANJAAN KHATIMI</h1>
+
+  <!-- MENU 1: PERBELANJAAN -->
+  <div class="menu-item" id="menu-perbelanjaan">
+    <button type="button" class="menu-head" onclick="togolMenu('perbelanjaan')">
+      <span class="menu-ikon">🧾</span>
+      <span class="menu-nama">Perbelanjaan</span>
+      <span class="menu-chev">›</span>
+    </button>
+    <div class="menu-body">
+      <label for="tarikh">Tarikh</label>
+      <input type="date" id="tarikh">
+
+      <div class="sub-label">Jenis Perbelanjaan</div>
+      <div id="senaraiBelanja"></div>
+      <button type="button" class="btn-plus" onclick="tambahBelanja()">+</button>
+
+      <div class="summary-box">
+        <div class="row jumlah-belanja">
+          <span>JUMLAH BELANJA:</span>
+          <span id="paparBelanja">RM 0.00</span>
+        </div>
+      </div>
+
+      <button type="button" id="btnSimpan" class="btn-action btn-save" onclick="simpanRekod()">Simpan Rekod</button>
+    </div>
+  </div>
+
+  <!-- MENU 2: SUMBER KEWANGAN & BAKI TERKINI -->
+  <div class="menu-item" id="menu-sumber">
+    <button type="button" class="menu-head" onclick="togolMenu('sumber')">
+      <span class="menu-ikon">💰</span>
+      <span class="menu-nama">Sumber Kewangan &amp; Baki Terkini</span>
+      <span class="menu-badge" id="badgeBaki">RM 0.00</span>
+      <span class="menu-chev">›</span>
+    </button>
+    <div class="menu-body">
+      <div class="overview">
+        <div class="ov-item ov-baki" id="ovBakiKotak">
+          <span class="ov-label">Jumlah Baki Keseluruhan</span>
+          <span class="ov-value" id="ovBaki">RM 0.00</span>
+        </div>
+        <div class="ov-item"><span class="ov-label">Jumlah Modal</span><span class="ov-value" id="ovModal">RM 0.00</span></div>
+        <div class="ov-item"><span class="ov-label">Jumlah Belanja</span><span class="ov-value" id="ovBelanja">RM 0.00</span></div>
+      </div>
+      <div id="senaraiSumberKewangan"></div>
+    </div>
+  </div>
+
+  <!-- MENU 3: LAPORAN -->
+  <div class="menu-item" id="menu-laporan">
+    <button type="button" class="menu-head" onclick="togolMenu('laporan')">
+      <span class="menu-ikon">📊</span>
+      <span class="menu-nama">Laporan</span>
+      <span class="menu-chev">›</span>
+    </button>
+    <div class="menu-body">
+    <div class="preset-grid">
+      <button type="button" class="btn-preset" onclick="tetapTempoh('hariIni')">Hari Ini</button>
+      <button type="button" class="btn-preset" onclick="tetapTempoh('7hari')">7 Hari</button>
+      <button type="button" class="btn-preset" onclick="tetapTempoh('bulanIni')">Bulan Ini</button>
+    </div>
+
+    <div class="filter-grid">
+      <div>
+        <label for="tarikhDari">Dari</label>
+        <input type="date" id="tarikhDari" onchange="paparJadualLaporan()">
+      </div>
+      <div>
+        <label for="tarikhHingga">Hingga</label>
+        <input type="date" id="tarikhHingga" onchange="paparJadualLaporan()">
+      </div>
+    </div>
+
+    <div class="filter-grid">
+      <div>
+        <label for="tapisKategori">Kategori</label>
+        <select id="tapisKategori" onchange="paparJadualLaporan()">
+          <option value="">SEMUA KATEGORI</option>
+          <option value="BILL">BILL</option>
+          <option value="MAKANAN">MAKANAN</option>
+          <option value="PERALATAN">PERALATAN</option>
+          <option value="UTILITI">UTILITI</option>
+          <option value="MINYAK">MINYAK</option>
+          <option value="RUNCIT">RUNCIT</option>
+          <option value="SHOPEE">SHOPEE</option>
+          <option value="MAMA">MAMA</option>
+          <option value="KOMITMEN">KOMITMEN</option>
+          <option value="LAIN-LAIN">LAIN-LAIN</option>
+        </select>
+      </div>
+      <div>
+        <label for="tapisSumber">Sumber</label>
+        <select id="tapisSumber" onchange="paparJadualLaporan()">
+          <option value="">SEMUA SUMBER</option>
+          <option value="QR MBB ABAH">QR MBB ABAH</option>
+          <option value="QR AGROBNK">QR AGROBNK</option>
+          <option value="QR AFFINBNK">QR AFFINBNK</option>
+          <option value="PINDAH/KAD MBB ABAH">PINDAH/KAD MBB ABAH</option>
+          <option value="PINDAH/KAD AGROBNK">PINDAH/KAD AGROBNK</option>
+          <option value="PINDAH/KAD AFFINBNK">PINDAH/KAD AFFINBNK</option>
+          <option value="QR MBB MAMA">QR MBB MAMA</option>
+          <option value="PINDAH/MBB MAMA">PINDAH/MBB MAMA</option>
+          <option value="TUNAI">TUNAI</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="filter-grid">
+      <div>
+        <label for="susunanJadual">Susun Mengikut</label>
+        <select id="susunanJadual" onchange="paparJadualLaporan()">
+          <option value="terbaharu">Tarikh Terbaharu</option>
+          <option value="terlama">Tarikh Terlama</option>
+          <option value="amaunTinggi">Amaun Tertinggi</option>
+          <option value="kategori">Kategori (A-Z)</option>
+          <option value="sumber">Sumber (A-Z)</option>
+        </select>
+      </div>
+      <div>
+        <label for="carianItem">Carian Kata Kunci</label>
+        <input type="text" id="carianItem" placeholder="Taip perkataan..." oninput="paparJadualLaporan()">
+      </div>
+    </div>
+
+    <button type="button" class="btn-action btn-refresh" onclick="segarSemulaDariSheets()">
+      Muat Semula Data Google Sheets
+    </button>
+
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="text-center" style="width: 7%;">Bil.</th>
+          <th style="width: 17%;">Tarikh</th>
+          <th style="width: 19%;">Kategori</th>
+          <th style="width: 22%;">Diskripsi</th>
+          <th style="width: 14%;">Sumber</th>
+          <th class="text-right" style="width: 14%;">Amaun</th>
+          <th class="text-center" style="width: 7%;">Buang</th>
+        </tr>
+      </thead>
+      <tbody id="isiJadual"></tbody>
+    </table>
+    </div>
+
+    <div id="ringkasanKategori" class="cat-summary-box" style="display: none;">
+      <div class="cat-summary-header">
+        <span class="cat-summary-title">Ringkasan &amp; Pilihan Kiraan Kategori</span>
+        <div class="cat-toggle-btns">
+          <button type="button" class="btn-mini" onclick="setSemuaKategoriDikira(true)">Tanda Semua</button>
+          <button type="button" class="btn-mini" onclick="setSemuaKategoriDikira(false)">Nyahtanda Semua</button>
+        </div>
+      </div>
+      <table class="cat-summary-table">
+        <thead>
+          <tr>
+            <th class="text-center" style="width: 13%;">Kira</th>
+            <th>Kategori</th>
+            <th class="text-center" style="width: 16%;">Item</th>
+            <th class="text-right" style="width: 29%;">Jumlah (RM)</th>
+          </tr>
+        </thead>
+        <tbody id="isiRingkasanKategori"></tbody>
+      </table>
+    </div>
+      <div class="info-line" id="infoLaporan"></div>
+    </div>
+  </div>
+
+  <!-- MENU 4: UTILITI -->
+  <div class="menu-item" id="menu-utiliti">
+    <button type="button" class="menu-head" onclick="togolMenu('utiliti')">
+      <span class="menu-ikon">🛠️</span>
+      <span class="menu-nama">Utiliti</span>
+      <span class="menu-chev">›</span>
+    </button>
+    <div class="menu-body">
+      <div class="util-blok" id="blokAnggaran">
+        <div class="util-judul">Anggaran Perbelanjaan Bulanan</div>
+        <p class="util-nota">Rancang belanja sebulan. Setiap bulan disimpan dalam tab "Anggaran" di Google Sheets.</p>
+        <label>Bulan</label>
+        <div class="filter-grid">
+          <select id="angBulan" onchange="angPaparBulan()"></select>
+          <select id="angTahun" onchange="angTukarTahun()"></select>
+        </div>
+        <label for="angPendapatan">Pendapatan bulan ini (RM)</label>
+        <input type="number" id="angPendapatan" inputmode="decimal" placeholder="0.00" oninput="angKira()">
+        <div class="sub-label">Cadangan belanja bulanan</div>
+        <div id="angSenarai"></div>
+        <button type="button" class="btn-plus" onclick="angTambah()">+</button>
+        <div class="summary-box ang-ringkas">
+          <div class="row"><span>Pendapatan</span><span id="angPapPendapatan">RM 0.00</span></div>
+          <div class="row"><span>JUMLAH BELANJA</span><span id="angPapJumlah">RM 0.00</span></div>
+          <div class="row"><span>BAKI</span><span class="ang-baki" id="angPapBaki">RM 0.00</span></div>
+        </div>
+        <button type="button" id="btnAngSimpan" class="btn-action btn-save" style="margin-top:12px" onclick="angSimpan()">Simpan Anggaran</button>
+        <div class="btn-row">
+          <button type="button" class="btn-action btn-reset" onclick="angSalin()">Salin bulan lepas</button>
+          <button type="button" class="btn-action btn-delete-range" onclick="angPadam()">Padam bulan ini</button>
+        </div>
+        <div class="info-line" id="angInfo"></div>
+      </div>
+
+      <div class="util-blok">
+        <div class="util-judul">Reset</div>
+        <p class="util-nota">Kosongkan borang perbelanjaan yang sedang diisi.</p>
+        <button type="button" class="btn-action btn-reset" onclick="resetBorang(true)">Reset</button>
+      </div>
+
+      <div class="util-blok">
+        <div class="util-judul">Buang Data Bertindih</div>
+        <p class="util-nota">Buang rekod yang sama (tarikh, kategori, diskripsi, amaun dan sumber) daripada Google Sheets.</p>
+        <button type="button" class="btn-action btn-dedup" onclick="buangDataBertindih()">Buang Data Bertindih</button>
+      </div>
+
+      <div class="util-blok">
+        <div class="util-judul">Padam Rekod (Dari - Hingga)</div>
+        <p class="util-nota">Padam semua rekod dalam tempoh yang dipilih. Tindakan ini tidak boleh dibatalkan.</p>
+        <div class="filter-grid">
+          <div>
+            <label for="utilDari">Dari</label>
+            <input type="date" id="utilDari">
+          </div>
+          <div>
+            <label for="utilHingga">Hingga</label>
+            <input type="date" id="utilHingga">
+          </div>
+        </div>
+        <button type="button" class="btn-action btn-delete-range" onclick="padamRekodMengikutTarikh()">Padam Rekod</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Status rekod (mesej ringkas, muncul di atas skrin) -->
+<div id="toast" onclick="this.style.display='none'"></div>
+
+
+<script>
+  // Sama dengan API dalam index.html (Perihal Khatimi). Kata laluan dibawa dari skrin log masuk.
+  const API = 'https://script.google.com/macros/s/AKfycbw8oj5z2EWh4W97daQnheHjDZEy9F1MSvkICTAEqK6eYTEvE5StJ-zPkno378zrWNfM/exec';
+
+  function dapatPW() {
+    try { return sessionStorage.getItem('kh_pw_s') || localStorage.getItem('kh_pw') || ''; } catch (e) { return ''; }
+  }
+  function keLogin() { window.location.href = './'; }
+  if (!dapatPW()) keLogin();
+
+  const SENARAI_KATEGORI = [
+    'BILL',
+    'MAKANAN',
+    'PERALATAN',
+    'UTILITI',
+    'MINYAK',
+    'RUNCIT',
+    'SHOPEE',
+    'MAMA',
+    'KOMITMEN',
+    'LAIN-LAIN'
+  ];
+
+  const SENARAI_SUMBER_UTAMA = [
+    'MBB ABAH',
+    'AGROBANK',
+    'AFFINBANK',
+    'MBB MAMA'
+  ];
+
+  const PILIHAN_JENIS_SUMBER = [
+    { label: 'QR MBB ABAH', tolakDari: 'MBB ABAH' },
+    { label: 'QR AGROBNK', tolakDari: 'AGROBANK' },
+    { label: 'QR AFFINBNK', tolakDari: 'AFFINBANK' },
+    { label: 'PINDAH/KAD MBB ABAH', tolakDari: 'MBB ABAH' },
+    { label: 'PINDAH/KAD AGROBNK', tolakDari: 'AGROBANK' },
+    { label: 'PINDAH/KAD AFFINBNK', tolakDari: 'AFFINBANK' },
+    { label: 'QR MBB MAMA', tolakDari: 'MBB MAMA' },
+    { label: 'PINDAH/MBB MAMA', tolakDari: 'MBB MAMA' },
+    { label: 'TUNAI', tolakDari: null }
+  ];
+
+  let bilBelanja = 0;
+  let dataDimuat = false;
+  let cacheRekod = [];
+  let danaMasukSumber = {
+    'MBB ABAH': 0,
+    'AGROBANK': 0,
+    'AFFINBANK': 0,
+    'MBB MAMA': 0
+  };
+  const kategoriDikecualikan = new Set();
+
+  function barisKosong() {
+    return { tarikh: dapatTarikhSemasaTempatan(), sumber: '', jumlah: '' };
+  }
+
+  // tambahanModal  = baris yang sedang ditaip (belum dikemas kini)
+  // sejarahModal   = modal yang sudah dikemas kini (disimpan dalam tab "Modal" di Google Sheets)
+  // adjustmentSumber = nilai yang ditolak daripada baki (disimpan dalam tab "Sumber")
+  const tambahanModal = {};
+  const sejarahModal = {};
+  const adjustmentSumber = {};
+  SENARAI_SUMBER_UTAMA.forEach(n => {
+    tambahanModal[n] = [barisKosong()];
+    sejarahModal[n] = [];
+    adjustmentSumber[n] = '';
+  });
+
+  function dapatSumberDitolak(jenisSumber) {
+    const teks = String(jenisSumber || '').trim().toUpperCase();
+    const padanan = PILIHAN_JENIS_SUMBER.find(p => p.label.toUpperCase() === teks);
+    if (padanan) return padanan.tolakDari;
+    if (teks.includes('MBB ABAH')) return 'MBB ABAH';
+    if (teks.includes('AGROBNK') || teks.includes('AGROBANK')) return 'AGROBANK';
+    if (teks.includes('AFFINBNK') || teks.includes('AFFINBANK')) return 'AFFINBANK';
+    if (teks.includes('MBB MAMA')) return 'MBB MAMA';
+    return null;
+  }
+
+  function formatISO(objTarikh) {
+    const tahun = objTarikh.getFullYear();
+    const bulan = String(objTarikh.getMonth() + 1).padStart(2, '0');
+    const hari = String(objTarikh.getDate()).padStart(2, '0');
+    return `${tahun}-${bulan}-${hari}`;
+  }
+
+  function dapatTarikhSemasaTempatan() {
+    return formatISO(new Date());
+  }
+
+  function normalisasiNamaKategori(kat) {
+    const bersih = String(kat || 'LAIN-LAIN').trim().toUpperCase();
+    if (bersih === 'MAKAN') return 'MAKANAN';
+    return bersih || 'LAIN-LAIN';
+  }
+
+  function janaPilihanKategoriHTML(terpilih = '') {
+    const placeholder = `<option value="" disabled hidden${terpilih === '' ? ' selected' : ''}>Masukkan Kategori</option>`;
+    return placeholder + SENARAI_KATEGORI.map(k =>
+      `<option value="${k}"${k === terpilih ? ' selected' : ''}>${k}</option>`
+    ).join('');
+  }
+
+  function janaPilihanSumberHTML(terpilih = '') {
+    const placeholder = `<option value="" disabled hidden${terpilih === '' ? ' selected' : ''}>Masukkan Sumber</option>`;
+    return placeholder + PILIHAN_JENIS_SUMBER.map(p =>
+      `<option value="${p.label}"${p.label === terpilih ? ' selected' : ''}>${p.label}</option>`
+    ).join('');
+  }
+
+  function binaKotakItem(nombor, bolehBuang = false) {
+    const div = document.createElement('div');
+    div.className = 'item-box belanja-group';
+    div.innerHTML = `
+      <div class="item-header">
+        <label>Kategori ${nombor}</label>
+        ${bolehBuang ? `<button type="button" class="btn-remove-box" onclick="buangKotakItem(this)">✕ Buang</button>` : ''}
+      </div>
+      <select class="input-kategori" required>${janaPilihanKategoriHTML('')}</select>
+      <label>Diskripsi ${nombor}</label>
+      <input type="text" class="input-diskripsi" placeholder="Masukkan diskripsi ${nombor}">
+      <label>Amaun ${nombor} (RM)</label>
+      <input type="number" class="input-amaun" inputmode="decimal" placeholder="0.00" oninput="kira()">
+      <label>Sumber ${nombor}</label>
+      <select class="input-sumber" required>${janaPilihanSumberHTML('')}</select>
+    `;
+    return div;
+  }
+
+  function kemasKiniLabelItem() {
+    const kumpulan = document.querySelectorAll('.belanja-group');
+    kumpulan.forEach((box, idx) => {
+      const no = idx + 1;
+      const lblKategori = box.querySelector('.item-header label');
+      const labels = box.querySelectorAll('label');
+      const inpDiskripsi = box.querySelector('.input-diskripsi');
+
+      if (lblKategori) lblKategori.textContent = `Kategori ${no}`;
+      if (labels[1]) labels[1].textContent = `Diskripsi ${no}`;
+      if (inpDiskripsi) inpDiskripsi.placeholder = `Masukkan diskripsi ${no}`;
+      if (labels[2]) labels[2].textContent = `Amaun ${no} (RM)`;
+      if (labels[3]) labels[3].textContent = `Sumber ${no}`;
+    });
+    bilBelanja = kumpulan.length;
+  }
+
+  function buangKotakItem(btn) {
+    const box = btn.closest('.belanja-group');
+    if (box) {
+      box.remove();
+      kemasKiniLabelItem();
+      kira();
+    }
+  }
+
+  function kiraTerbelanjaMengikutSumber() {
+    const terbelanja = {
+      'MBB ABAH': 0,
+      'AGROBANK': 0,
+      'AFFINBANK': 0,
+      'MBB MAMA': 0
+    };
+    cacheRekod.forEach(r => {
+      const sumberSasaran = dapatSumberDitolak(r.sumber);
+      if (sumberSasaran && terbelanja[sumberSasaran] !== undefined) {
+        terbelanja[sumberSasaran] += Number(r.amaun) || 0;
+      }
+    });
+    return terbelanja;
+  }
+
+  // ===== Sumber Kewangan & Baki Terkini =====
+
+  function esc(t) {
+    return String(t === undefined || t === null ? '' : t).replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function jumlahTambahan(nama) {
+    return tambahanModal[nama].reduce((s, b) => s + (parseFloat(b.jumlah) || 0), 0);
+  }
+
+  function dapatAdjustment(nama) {
+    return parseFloat(adjustmentSumber[nama]) || 0;
+  }
+
+  // Baki = Masuk/Modal + tambahan (belum disimpan) - Jumlah Belanja - Adjustment
+  function hitungBaki(nama, modalAsas, keluar) {
+    return modalAsas + jumlahTambahan(nama) - keluar - dapatAdjustment(nama);
+  }
+
+  function binaBarisModalHTML(i, nama) {
+    return tambahanModal[nama].map((b, j) => `
+      <div class="modal-row">
+        <span class="modal-no">${j + 1}.</span>
+        <div class="mf">
+          <span class="mini">Tarikh</span>
+          <input type="date" value="${esc(b.tarikh)}"
+            oninput="ubahBarisModal(${i},${j},'tarikh',this.value)">
+        </div>
+        <button type="button" class="btn-del-row modal-x" onclick="buangBarisModal(${i},${j})">✕</button>
+        <span></span>
+        <div class="mf">
+          <span class="mini">Sumber Modal</span>
+          <input type="text" placeholder="cth: Gaji / Duit Raya" value="${esc(b.sumber)}"
+            oninput="ubahBarisModal(${i},${j},'sumber',this.value)">
+        </div>
+        <div class="mf">
+          <span class="mini">Jumlah</span>
+          <input type="number" step="0.01" inputmode="decimal" placeholder="0.00" value="${esc(b.jumlah)}"
+            oninput="ubahBarisModal(${i},${j},'jumlah',this.value)">
+        </div>
+      </div>`).join('');
+  }
+
+  function binaSejarahModalHTML(i, nama) {
+    const senarai = sejarahModal[nama];
+    if (!senarai.length) return '';
+    return `
+      <div class="sejarah-box">
+        <div class="sejarah-title">Modal Telah Dimasukkan</div>
+        ${senarai.map((b, j) => `
+          <div class="sejarah-row">
+            <span class="modal-no">${j + 1}.</span>
+            <span class="sejarah-tarikh">${esc(formatTarikhRingkas(b.tarikh))}</span>
+            <span class="sejarah-sumber">${esc(b.sumber)}</span>
+            <span class="sejarah-jumlah">${(Number(b.jumlah) || 0).toFixed(2)}</span>
+            <button type="button" class="btn-del-row" onclick="buangSejarahModal(${i},${j})">✕</button>
+          </div>`).join('')}
+        <div class="sejarah-nota">Tanda ✕ hanya membuang daripada senarai. Jumlah Masuk / Modal kekal.</div>
+      </div>`;
+  }
+
+  function paparKadSumberKewangan() {
+    const bekas = document.getElementById('senaraiSumberKewangan');
+    const terbelanja = kiraTerbelanjaMengikutSumber();
+
+    bekas.innerHTML = SENARAI_SUMBER_UTAMA.map((nama, i) => {
+      const masuk = Number(danaMasukSumber[nama]) || 0;
+      const keluar = Number(terbelanja[nama]) || 0;
+      const baki = hitungBaki(nama, masuk, keluar);
+      const kelasBaki = baki < 0 ? 'sumber-baki negatif' : 'sumber-baki';
+
+      return `
+        <div class="sumber-card">
+          <div class="sumber-card-top">
+            <span class="sumber-nama">${nama}</span>
+            <span class="${kelasBaki}" id="baki_${i}">Baki: RM ${baki.toFixed(2)}</span>
+          </div>
+          <div class="sumber-grid">
+            <div>
+              <label>Masuk / Modal (RM)</label>
+              <input type="number" step="0.01" inputmode="decimal" id="dana_${i}"
+                value="${masuk.toFixed(2)}" oninput="kemasKiniPratontonSumber()">
+            </div>
+            <div>
+              <label>Jumlah Belanja</label>
+              <div class="sumber-terbelanja-box">RM ${keluar.toFixed(2)}</div>
+            </div>
+          </div>
+          <div class="adj-wrap">
+            <label>Adjustment (RM) — ditolak daripada baki (tekan KEMASKINI untuk simpan)</label>
+            <input type="number" step="0.01" inputmode="decimal" id="adj_${i}"
+              placeholder="0.00" value="${esc(adjustmentSumber[nama])}"
+              oninput="ubahAdjustment(${i},this.value)">
+          </div>
+          <div class="tambah-modal-wrap">
+            <label>Tambah Modal Baharu</label>
+            <div id="sejarah_${i}">${binaSejarahModalHTML(i, nama)}</div>
+            <div id="barisModal_${i}">${binaBarisModalHTML(i, nama)}</div>
+            <button type="button" class="btn-plus-modal" onclick="tambahBarisModal(${i})">+</button>
+            <button type="button" class="btn-action btn-kemaskini" onclick="simpanDanaSumber()">KEMASKINI</button>
+          </div>
+        </div>`;
+    }).join('');
+    kemasKiniRingkasanBaki();
+    simpanCacheLokal();
+  }
+
+  function kemasKiniRingkasanBaki() {
+    const terbelanja = kiraTerbelanjaMengikutSumber();
+    let modal = 0, belanja = 0, adj = 0;
+    SENARAI_SUMBER_UTAMA.forEach((nama, i) => {
+      const inp = document.getElementById('dana_' + i);
+      modal += (inp ? (parseFloat(inp.value) || 0) : (Number(danaMasukSumber[nama]) || 0)) + jumlahTambahan(nama);
+      belanja += Number(terbelanja[nama]) || 0;
+      adj += dapatAdjustment(nama);
+    });
+    const baki = modal - belanja - adj;
+    const set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+    set('ovModal', 'RM ' + modal.toFixed(2));
+    set('ovBelanja', 'RM ' + belanja.toFixed(2));
+    set('ovBaki', 'RM ' + baki.toFixed(2));
+    const kotak = document.getElementById('ovBakiKotak');
+    if (kotak) kotak.classList.toggle('negatif', baki < 0);
+    set('badgeBaki', 'RM ' + baki.toFixed(2));
+    const lencana = document.getElementById('badgeBaki');
+    if (lencana) lencana.classList.toggle('negatif', baki < 0);
+  }
+
+  function tambahBarisModal(i) {
+    const nama = SENARAI_SUMBER_UTAMA[i];
+    tambahanModal[nama].push(barisKosong());
+    document.getElementById('barisModal_' + i).innerHTML = binaBarisModalHTML(i, nama);
+  }
+
+  function buangBarisModal(i, j) {
+    const nama = SENARAI_SUMBER_UTAMA[i];
+    tambahanModal[nama].splice(j, 1);
+    if (tambahanModal[nama].length === 0) tambahanModal[nama].push(barisKosong());
+    document.getElementById('barisModal_' + i).innerHTML = binaBarisModalHTML(i, nama);
+    kemasKiniPratontonSumber();
+  }
+
+  function ubahBarisModal(i, j, medan, nilai) {
+    tambahanModal[SENARAI_SUMBER_UTAMA[i]][j][medan] = nilai;
+    kemasKiniPratontonSumber();
+  }
+
+  // Buang daripada senarai "Modal Telah Dimasukkan" sahaja (jumlah Masuk / Modal tidak berubah)
+  async function buangSejarahModal(i, j) {
+    const nama = SENARAI_SUMBER_UTAMA[i];
+    const item = sejarahModal[nama][j];
+    if (!item) return;
+    tunjukStatus('statusSumber', 'Membuang daripada senarai modal...', 'wait');
+    try {
+      if (item.id) {
+        await panggilSheetsPOST({ action: 'deleteModal', id: item.id });
+      }
+      sejarahModal[nama].splice(j, 1);
+      document.getElementById('sejarah_' + i).innerHTML = binaSejarahModalHTML(i, nama);
+      tunjukStatus('statusSumber', 'Dibuang daripada senarai. Jumlah Masuk / Modal kekal.');
+    } catch (err) {
+      tunjukStatus('statusSumber', 'Gagal membuang: ' + err.message, 'err');
+    }
+  }
+
+  function ubahAdjustment(i, nilai) {
+    adjustmentSumber[SENARAI_SUMBER_UTAMA[i]] = nilai;
+    kemasKiniPratontonSumber();
+  }
+
+  function kemasKiniPratontonSumber() {
+    const terbelanja = kiraTerbelanjaMengikutSumber();
+    SENARAI_SUMBER_UTAMA.forEach((nama, i) => {
+      const inp = document.getElementById('dana_' + i);
+      const modalAsas = inp ? (parseFloat(inp.value) || 0) : (Number(danaMasukSumber[nama]) || 0);
+      const baki = hitungBaki(nama, modalAsas, Number(terbelanja[nama]) || 0);
+      const lbl = document.getElementById('baki_' + i);
+      if (lbl) {
+        lbl.textContent = `Baki: RM ${baki.toFixed(2)}`;
+        lbl.className = baki < 0 ? 'sumber-baki negatif' : 'sumber-baki';
+      }
+    });
+    kemasKiniRingkasanBaki();
+  }
+
+  async function simpanDanaSumber() {
+    // Semak: baris yang ada jumlah mesti ada sumber modal
+    for (const nama of SENARAI_SUMBER_UTAMA) {
+      for (const b of tambahanModal[nama]) {
+        if ((parseFloat(b.jumlah) || 0) !== 0 && !String(b.sumber).trim()) {
+          tunjukStatus('statusSumber', `Sila isi "Sumber Modal" untuk ${nama}.`, 'err');
+          return;
+        }
+      }
+    }
+
+    const butiranModal = [];
+    const senaraiPayload = SENARAI_SUMBER_UTAMA.map((nama, i) => {
+      const inp = document.getElementById('dana_' + i);
+      const modalAsas = inp ? (parseFloat(inp.value) || 0) : (Number(danaMasukSumber[nama]) || 0);
+      tambahanModal[nama].forEach(b => {
+        const j = parseFloat(b.jumlah) || 0;
+        if (j !== 0) {
+          butiranModal.push({
+            id: 'm' + Date.now() + '-' + Math.floor(Math.random() * 100000),
+            tarikh: b.tarikh || dapatTarikhSemasaTempatan(),
+            sumberDana: nama,
+            sumberModal: String(b.sumber).trim(),
+            jumlah: j
+          });
+        }
+      });
+      return {
+        sumber: nama,
+        danaMasuk: Number((modalAsas + jumlahTambahan(nama)).toFixed(2)),
+        adjustment: dapatAdjustment(nama)
+      };
+    });
+
+    const btns = document.querySelectorAll('.btn-kemaskini');
+    btns.forEach(b => b.disabled = true);
+    tunjukStatus('statusSumber', 'Mengemas kini modal ke Google Sheets...', 'wait');
+
+    try {
+      await panggilSheetsPOST({ action: 'saveSumber', sumberDana: senaraiPayload, butiranModal: butiranModal });
+      senaraiPayload.forEach(p => { danaMasukSumber[p.sumber] = p.danaMasuk; });
+
+      // Modal baharu dikekalkan dalam senarai "Modal Telah Dimasukkan"
+      butiranModal.forEach(b => {
+        sejarahModal[b.sumberDana].push({ id: b.id, tarikh: b.tarikh, sumber: b.sumberModal, jumlah: b.jumlah });
+      });
+
+      SENARAI_SUMBER_UTAMA.forEach(n => { tambahanModal[n] = [barisKosong()]; });
+      paparKadSumberKewangan();
+      tunjukStatus('statusSumber', 'Modal & baki terkini berjaya dikemas kini.');
+    } catch (err) {
+      tunjukStatus('statusSumber', 'Gagal mengemas kini: ' + err.message, 'err');
+    } finally {
+      document.querySelectorAll('.btn-kemaskini').forEach(b => b.disabled = false);
+    }
+  }
+
+  // ===== Akhir bahagian Sumber Kewangan =====
+
+  // Cache setempat: papar data terakhir serta-merta, kemudian segarkan dari Sheets
+  function simpanCacheLokal() {
+    if (!dataDimuat) return;
+    try {
+      localStorage.setItem('khatimi_cache', JSON.stringify({
+        cacheRekod, danaMasukSumber, adjustmentSumber, sejarahModal
+      }));
+    } catch (e) {}
+  }
+
+  function muatCacheLokal() {
+    try {
+      const t = localStorage.getItem('khatimi_cache');
+      if (!t) return;
+      const d = JSON.parse(t);
+      if (Array.isArray(d.cacheRekod)) cacheRekod = d.cacheRekod;
+      SENARAI_SUMBER_UTAMA.forEach(n => {
+        if (d.danaMasukSumber && d.danaMasukSumber[n] !== undefined) danaMasukSumber[n] = Number(d.danaMasukSumber[n]) || 0;
+        if (d.adjustmentSumber && d.adjustmentSumber[n] !== undefined) adjustmentSumber[n] = d.adjustmentSumber[n];
+        if (d.sejarahModal && Array.isArray(d.sejarahModal[n])) sejarahModal[n] = d.sejarahModal[n];
+      });
+      dataDimuat = true;
+    } catch (e) {}
+  }
+
+  window.onload = function() {
+    const hariIni = dapatTarikhSemasaTempatan();
+    document.getElementById('tarikh').value = hariIni;
+    document.getElementById('tarikhDari').value = hariIni;
+    document.getElementById('tarikhHingga').value = hariIni;
+    muatCacheLokal();
+    angInit();
+    resetBorang(false);
+    paparKadSumberKewangan();
+    muatAwalSenyap();
+  };
+
+  async function muatAwalSenyap() {
+    try {
+      await panggilSheetsGET();
+      paparKadSumberKewangan();
+    } catch (e) {
+      // Abaikan ralat awal senyap jika luar talian
+    }
+  }
+
+  function tetapTempoh(jenis) {
+    const kini = new Date();
+    const hariIni = formatISO(kini);
+    let dari = hariIni;
+    let hingga = hariIni;
+
+    if (jenis === '7hari') {
+      const mula = new Date(kini);
+      mula.setDate(kini.getDate() - 6);
+      dari = formatISO(mula);
+    } else if (jenis === 'bulanIni') {
+      const awalBulan = new Date(kini.getFullYear(), kini.getMonth(), 1);
+      dari = formatISO(awalBulan);
+    }
+
+    document.getElementById('tarikhDari').value = dari;
+    document.getElementById('tarikhHingga').value = hingga;
+    paparJadualLaporan();
+  }
+
+  let _masaToast;
+  function tunjukStatus(idElemen, mesej, jenis = 'ok') {
+    const el = document.getElementById('toast');
+    clearTimeout(_masaToast);
+    el.textContent = mesej;
+    el.className = 'toast-' + (jenis === 'err' ? 'err' : jenis === 'wait' ? 'wait' : 'ok');
+    el.style.display = 'block';
+    if (jenis !== 'wait') {
+      _masaToast = setTimeout(() => { el.style.display = 'none'; }, jenis === 'err' ? 8000 : 3500);
+    }
+  }
+
+  function normalisasiTarikhISO(nilai) {
+    if (!nilai) return '';
+    const str = String(nilai).trim();
+    const matchISO = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (matchISO) {
+      const yyyy = matchISO[1];
+      const mm = matchISO[2].padStart(2, '0');
+      const dd = matchISO[3].padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+    const matchDMY = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (matchDMY) {
+      const dd = matchDMY[1].padStart(2, '0');
+      const mm = matchDMY[2].padStart(2, '0');
+      const yyyy = matchDMY[3];
+      return `${yyyy}-${mm}-${dd}`;
+    }
+    return str;
+  }
+
+  function formatTarikhRingkas(tarikhISO) {
+    const iso = normalisasiTarikhISO(tarikhISO);
+    const bahagian = iso.split('-');
+    return bahagian.length === 3
+      ? `${bahagian[2]}/${bahagian[1]}/${bahagian[0].slice(2)}`
+      : iso;
+  }
+
+  async function panggilAPI(payloadObj) {
+    const pw = dapatPW();
+    if (!pw) { keLogin(); throw new Error('Sila log masuk semula.'); }
+    const badan = JSON.stringify(Object.assign({}, payloadObj, { action: 'b:' + payloadObj.action, pw: pw }));
+    const hadMasa = new Promise((_, tolak) => setTimeout(() => tolak(new Error('Masa tamat sambungan ke Google Sheets.')), 30000));
+    const res = await Promise.race([
+      fetch(API, { method: 'POST', body: badan }).then(r => r.json()),
+      hadMasa
+    ]);
+    if (res && res.auth) {
+      try { sessionStorage.removeItem('kh_pw_s'); localStorage.removeItem('kh_pw'); } catch (e) {}
+      keLogin();
+      throw new Error(res.error || 'Kata laluan salah.');
+    }
+    if (!res || !res.ok) {
+      throw new Error((res && (res.message || res.error)) || 'Ralat dari Google Sheets.');
+    }
+    return res;
+  }
+
+  async function panggilSheetsGET() {
+    const res = await panggilAPI({ action: 'list' });
+    cacheRekod = (res.data || []).map(r => ({
+      id: String(r.id),
+      tarikh: normalisasiTarikhISO(r.tarikh),
+      kategori: normalisasiNamaKategori(r.kategori),
+      diskripsi: String(r.diskripsi || '').trim(),
+      amaun: Number(r.amaun) || 0,
+      sumber: String(r.sumber || 'TUNAI').trim().toUpperCase()
+    }));
+
+    if (Array.isArray(res.sumberDana)) {
+      res.sumberDana.forEach(item => {
+        const nama = String(item.sumber || '').trim().toUpperCase();
+        if (nama && danaMasukSumber[nama] !== undefined) {
+          danaMasukSumber[nama] = Number(item.danaMasuk) || 0;
+          const adj = Number(item.adjustment) || 0;
+          adjustmentSumber[nama] = adj !== 0 ? String(adj) : '';
+        }
+      });
+    }
+
+    if (Array.isArray(res.modalHistory)) {
+      SENARAI_SUMBER_UTAMA.forEach(n => { sejarahModal[n] = []; });
+      res.modalHistory.forEach(m => {
+        const nama = String(m.sumberDana || '').trim().toUpperCase();
+        if (sejarahModal[nama]) {
+          sejarahModal[nama].push({
+            id: String(m.id),
+            tarikh: normalisasiTarikhISO(m.tarikh),
+            sumber: String(m.sumber || ''),
+            jumlah: Number(m.jumlah) || 0
+          });
+        }
+      });
+    }
+    dataDimuat = true;
+    simpanCacheLokal();
+    return cacheRekod;
+  }
+
+  async function panggilSheetsPOST(payload) {
+    return await panggilAPI(payload);
+  }
+
+  function tambahBelanja() {
+    bilBelanja++;
+    const bekas = document.getElementById('senaraiBelanja');
+    bekas.appendChild(binaKotakItem(bilBelanja, true));
+  }
+
+  function kira() {
+    let jumlahBelanja = 0;
+    document.querySelectorAll('.input-amaun').forEach(input => {
+      jumlahBelanja += parseFloat(input.value) || 0;
+    });
+    document.getElementById('paparBelanja').innerText = 'RM ' + jumlahBelanja.toFixed(2);
+  }
+
+  function resetBorang(tunjukMesej = true) {
+    bilBelanja = 1;
+    document.getElementById('tarikh').value = dapatTarikhSemasaTempatan();
+    const bekas = document.getElementById('senaraiBelanja');
+    bekas.innerHTML = '';
+    bekas.appendChild(binaKotakItem(1, false));
+    kira();
+    if (tunjukMesej) {
+      tunjukStatus('statusBorang', 'Borang telah dikosongkan.');
+    }
+  }
+
+  async function simpanRekod() {
+    const tarikh = normalisasiTarikhISO(document.getElementById('tarikh').value);
+    if (!tarikh) {
+      tunjukStatus('statusBorang', 'Sila pilih tarikh terlebih dahulu.', 'err');
+      return;
+    }
+
+    const kumpulanBelanja = document.querySelectorAll('.belanja-group');
+    const itemUntukDihantar = [];
+
+    let ralatPilihan = '';
+    kumpulanBelanja.forEach((kumpulan, idx) => {
+      const kategoriMentah = kumpulan.querySelector('.input-kategori').value;
+      const kategori = normalisasiNamaKategori(kategoriMentah);
+      const diskripsi = kumpulan.querySelector('.input-diskripsi').value.trim();
+      const amaun = parseFloat(kumpulan.querySelector('.input-amaun').value) || 0;
+      const sumberMentah = kumpulan.querySelector('.input-sumber').value;
+      const sumber = String(sumberMentah || 'TUNAI').trim().toUpperCase();
+
+      if (diskripsi !== '' || amaun > 0) {
+        if (!kategoriMentah && !ralatPilihan) ralatPilihan = `Sila pilih Kategori ${idx + 1}.`;
+        if (!sumberMentah && !ralatPilihan) ralatPilihan = `Sila pilih Sumber ${idx + 1}.`;
+        itemUntukDihantar.push({
+          id: `${Date.now()}-${idx}-${Math.floor(Math.random() * 10000)}`,
+          tarikh: tarikh,
+          kategori: kategori,
+          diskripsi: diskripsi || '-',
+          amaun: amaun,
+          sumber: sumber
+        });
+      }
+    });
+
+    if (ralatPilihan) {
+      tunjukStatus('statusBorang', ralatPilihan, 'err');
+      return;
+    }
+
+    if (itemUntukDihantar.length === 0) {
+      tunjukStatus('statusBorang', 'Tiada diskripsi atau amaun diisi untuk disimpan.', 'err');
+      return;
+    }
+
+    const btn = document.getElementById('btnSimpan');
+    btn.disabled = true;
+    tunjukStatus('statusBorang', 'Menyimpan rekod ke Google Sheets...', 'wait');
+
+    try {
+      await panggilSheetsPOST({ action: 'add', items: itemUntukDihantar });
+      cacheRekod = cacheRekod.concat(itemUntukDihantar);
+      resetBorang(false);
+      paparKadSumberKewangan();
+      tunjukStatus('statusBorang', `${itemUntukDihantar.length} rekod berjaya disimpan & baki sumber dikemas kini.`);
+      paparJadualLaporan();
+    } catch (err) {
+      tunjukStatus('statusBorang', 'Gagal menyimpan ke Google Sheets: ' + err.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function togolMenu(nama) {
+    const el = document.getElementById('menu-' + nama);
+    const akanBuka = !el.classList.contains('terbuka');
+    document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('terbuka'));
+    if (akanBuka) {
+      el.classList.add('terbuka');
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (nama === 'laporan') bukaLaporan();
+      if (nama === 'utiliti') angMuatPelayan();
+    }
+  }
+
+  // Papar serta-merta daripada data sedia ada, kemudian segarkan senyap di latar belakang
+  async function bukaLaporan() {
+    if (!dataDimuat) {
+      await segarSemulaDariSheets();
+      return;
+    }
+    paparJadualLaporan();
+    try {
+      await panggilSheetsGET();
+      paparKadSumberKewangan();
+      paparJadualLaporan();
+    } catch (e) { /* kekal guna data sedia ada */ }
+  }
+
+  async function segarSemulaDariSheets() {
+    const tbody = document.getElementById('isiJadual');
+    tbody.innerHTML = `<tr><td colspan="7" class="text-center">Memuatkan data dari Google Sheets...</td></tr>`;
+    document.getElementById('ringkasanKategori').style.display = 'none';
+    tunjukStatus('statusLaporan', 'Menyegerakkan data dari Google Sheets...', 'wait');
+
+    try {
+      await panggilSheetsGET();
+      paparKadSumberKewangan();
+      paparJadualLaporan();
+      tunjukStatus('statusLaporan', `Data terkini dimuatkan (${cacheRekod.length} jumlah rekod dalam Sheets).`);
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="7" class="text-center">Gagal memuatkan data.</td></tr>`;
+      tunjukStatus('statusLaporan', 'Ralat sambungan Google Sheets: ' + err.message, 'err');
+    }
+  }
+
+  function kategoriSedangDikira(kat) {
+    return !kategoriDikecualikan.has(normalisasiNamaKategori(kat));
+  }
+
+  function togolKiraanKategori(kat, dikira) {
+    const nama = normalisasiNamaKategori(kat);
+    if (dikira) {
+      kategoriDikecualikan.delete(nama);
+    } else {
+      kategoriDikecualikan.add(nama);
+    }
+    paparJadualLaporan();
+  }
+
+  function setSemuaKategoriDikira(dikira) {
+    if (dikira) {
+      kategoriDikecualikan.clear();
+    } else {
+      SENARAI_KATEGORI.forEach(k => kategoriDikecualikan.add(k));
+      cacheRekod.forEach(r => kategoriDikecualikan.add(normalisasiNamaKategori(r.kategori)));
+    }
+    paparJadualLaporan();
+  }
+
+  function dapatRekodDitapis() {
+    const dari = normalisasiTarikhISO(document.getElementById('tarikhDari').value);
+    const hingga = normalisasiTarikhISO(document.getElementById('tarikhHingga').value);
+    const kategoriDipilih = document.getElementById('tapisKategori').value.trim().toUpperCase();
+    const sumberDipilih = document.getElementById('tapisSumber').value.trim().toUpperCase();
+    const kataKunci = document.getElementById('carianItem').value.trim().toLowerCase();
+    const susunan = document.getElementById('susunanJadual').value;
+
+    const ditapis = cacheRekod.filter(r => {
+      const tarikhRekod = normalisasiTarikhISO(r.tarikh);
+      const katRekod = normalisasiNamaKategori(r.kategori);
+      const sumberRekod = String(r.sumber || 'TUNAI').trim().toUpperCase();
+
+      if (dari && tarikhRekod < dari) return false;
+      if (hingga && tarikhRekod > hingga) return false;
+      if (kategoriDipilih && katRekod !== kategoriDipilih) return false;
+      if (sumberDipilih && sumberRekod !== sumberDipilih) return false;
+      if (
+        kataKunci &&
+        !String(r.diskripsi).toLowerCase().includes(kataKunci) &&
+        !katRekod.toLowerCase().includes(kataKunci) &&
+        !sumberRekod.toLowerCase().includes(kataKunci)
+      ) {
+        return false;
+      }
+      return true;
+    });
+
+    ditapis.sort((a, b) => {
+      if (susunan === 'terlama') {
+        return normalisasiTarikhISO(a.tarikh).localeCompare(normalisasiTarikhISO(b.tarikh));
+      }
+      if (susunan === 'amaunTinggi') {
+        return (Number(b.amaun) || 0) - (Number(a.amaun) || 0);
+      }
+      if (susunan === 'kategori') {
+        return normalisasiNamaKategori(a.kategori).localeCompare(normalisasiNamaKategori(b.kategori));
+      }
+      if (susunan === 'sumber') {
+        return String(a.sumber || '').localeCompare(String(b.sumber || ''));
+      }
+      return normalisasiTarikhISO(b.tarikh).localeCompare(normalisasiTarikhISO(a.tarikh));
+    });
+
+    return ditapis;
+  }
+
+  function paparRingkasanKategori(rekodDitapis, jumlahDikira) {
+    const kotak = document.getElementById('ringkasanKategori');
+    const tbody = document.getElementById('isiRingkasanKategori');
+
+    if (rekodDitapis.length === 0) {
+      kotak.style.display = 'none';
+      tbody.innerHTML = '';
+      return;
+    }
+
+    const peta = new Map();
+    rekodDitapis.forEach(r => {
+      const kat = normalisasiNamaKategori(r.kategori);
+      const semasa = peta.get(kat) || { bil: 0, jumlah: 0 };
+      semasa.bil += 1;
+      semasa.jumlah += Number(r.amaun) || 0;
+      peta.set(kat, semasa);
+    });
+
+    const barisUrutan = Array.from(peta.entries()).sort((a, b) => b[1].jumlah - a[1].jumlah);
+    tbody.innerHTML = barisUrutan.map(([kat, info]) => {
+      const dikira = kategoriSedangDikira(kat);
+      return `
+        <tr class="${dikira ? '' : 'excluded-row'}">
+          <td class="text-center">
+            <input type="checkbox" class="chk-kategori" ${dikira ? 'checked' : ''} onchange="togolKiraanKategori('${kat.replace(/'/g, "\\'")}', this.checked)">
+          </td>
+          <td>${kat}</td>
+          <td class="text-center">${info.bil}</td>
+          <td class="text-right">${info.jumlah.toFixed(2)}</td>
+        </tr>
+      `;
+    }).join('') + `
+      <tr class="total-row">
+        <td colspan="3" class="text-right">JUMLAH DIKIRA</td>
+        <td class="text-right">${jumlahDikira.toFixed(2)}</td>
+      </tr>
+    `;
+
+    kotak.style.display = 'block';
+  }
+
+  function paparJadualLaporan() {
+    const tbody = document.getElementById('isiJadual');
+    tbody.innerHTML = '';
+
+    const rekodDitapis = dapatRekodDitapis();
+    const info = document.getElementById('infoLaporan');
+    if (info) info.textContent = `${rekodDitapis.length} daripada ${cacheRekod.length} rekod dipaparkan`;
+
+    if (rekodDitapis.length === 0) {
+      paparRingkasanKategori([], 0);
+      tbody.innerHTML = `<tr><td colspan="7" class="text-center">Tiada rekod ditemui.</td></tr>`;
+      return;
+    }
+
+    let jumlahDikira = 0;
+
+    rekodDitapis.forEach((r, index) => {
+      const nilai = Number(r.amaun) || 0;
+      const kat = normalisasiNamaKategori(r.kategori);
+      const sumber = String(r.sumber || 'TUNAI').trim().toUpperCase();
+      const dikira = kategoriSedangDikira(kat);
+      if (dikira) {
+        jumlahDikira += nilai;
+      }
+
+      const tarikhRingkas = formatTarikhRingkas(r.tarikh);
+      const labelKecuali = dikira ? '' : `<span class="badge-dikecualikan">Dikecualikan</span>`;
+
+      const tr = document.createElement('tr');
+      tr.className = dikira ? '' : 'excluded-row';
+      tr.innerHTML = `
+        <td class="text-center">${index + 1}</td>
+        <td>${tarikhRingkas}</td>
+        <td>${kat}${labelKecuali}</td>
+        <td>${r.diskripsi}</td>
+        <td>${sumber}</td>
+        <td class="text-right">${nilai.toFixed(2)}</td>
+        <td class="text-center"><button type="button" class="btn-del-row" onclick="padamSatuRekod('${r.id}')">✕</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    paparRingkasanKategori(rekodDitapis, jumlahDikira);
+
+    const trJumlah = document.createElement('tr');
+    trJumlah.className = 'total-row';
+    trJumlah.innerHTML = `
+      <td colspan="5" class="text-right">JUMLAH</td>
+      <td class="text-right">${jumlahDikira.toFixed(2)}</td>
+      <td></td>
+    `;
+    tbody.appendChild(trJumlah);
+  }
+
+  async function padamSatuRekod(idSasaran) {
+    if (!confirm('Padam rekod ini daripada Google Sheets?')) return;
+    tunjukStatus('statusLaporan', 'Memadam rekod dalam Google Sheets...', 'wait');
+    try {
+      await panggilSheetsPOST({ action: 'deleteOne', id: idSasaran });
+      cacheRekod = cacheRekod.filter(r => String(r.id) !== String(idSasaran));
+      paparKadSumberKewangan();
+      paparJadualLaporan();
+      tunjukStatus('statusLaporan', 'Satu baris rekod telah dipadam & baki sumber dikemas kini.');
+    } catch (err) {
+      tunjukStatus('statusLaporan', 'Gagal memadam rekod: ' + err.message, 'err');
+    }
+  }
+
+  async function buangDataBertindih() {
+    if (!confirm('Buang semua data bertindih daripada Google Sheets?')) return;
+    tunjukStatus('statusLaporan', 'Menyemak data bertindih dalam Google Sheets...', 'wait');
+    try {
+      const hasil = await panggilSheetsPOST({ action: 'dedup' });
+      if (hasil.bertindih === 0) {
+        tunjukStatus('statusLaporan', 'Tiada data bertindih ditemui.');
+        return;
+      }
+      await panggilSheetsGET();
+      paparKadSumberKewangan();
+      paparJadualLaporan();
+      tunjukStatus('statusLaporan', `${hasil.bertindih} rekod bertindih telah dibuang daripada Google Sheets.`);
+    } catch (err) {
+      tunjukStatus('statusLaporan', 'Gagal mengemas kini rekod: ' + err.message, 'err');
+    }
+  }
+
+  async function padamRekodMengikutTarikh() {
+    const dari = normalisasiTarikhISO(document.getElementById('utilDari').value);
+    const hingga = normalisasiTarikhISO(document.getElementById('utilHingga').value);
+
+    if (!dari || !hingga) {
+      tunjukStatus('statusLaporan', 'Sila pilih tarikh Dari dan Hingga terlebih dahulu.', 'err');
+      return;
+    }
+
+    if (dari > hingga) {
+      tunjukStatus('statusLaporan', 'Tarikh Dari tidak boleh melebihi tarikh Hingga.', 'err');
+      return;
+    }
+
+    if (!confirm(`Padam SEMUA rekod dari ${dari} hingga ${hingga}? Tindakan ini tidak boleh dibatalkan.`)) return;
+    tunjukStatus('statusLaporan', `Memadam rekod dari ${dari} hingga ${hingga}...`, 'wait');
+    try {
+      const hasil = await panggilSheetsPOST({ action: 'deleteRange', dari: dari, hingga: hingga });
+      if (hasil.dipadam === 0) {
+        tunjukStatus('statusLaporan', `Tiada rekod ditemui dari ${dari} hingga ${hingga} untuk dipadam.`, 'err');
+        return;
+      }
+      await panggilSheetsGET();
+      paparKadSumberKewangan();
+      paparJadualLaporan();
+      tunjukStatus('statusLaporan', `${hasil.dipadam} rekod dari ${dari} hingga ${hingga} telah dipadam daripada Google Sheets.`);
+    } catch (err) {
+      tunjukStatus('statusLaporan', 'Gagal memadam rekod: ' + err.message, 'err');
+    }
+  }
+
+  // ===== Anggaran Perbelanjaan Bulanan =====
+  const NAMA_BULAN = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+  let anggaranData = [];
+  let angKotor = false;
+
+  function angKunci() {
+    const t = document.getElementById('angTahun').value;
+    const b = String(Number(document.getElementById('angBulan').value) + 1).padStart(2, '0');
+    return t + '-' + b;
+  }
+  function angAdaData(kunci) { return anggaranData.some(r => r.bulan === kunci); }
+
+  function angIsiBulan(pilih) {
+    const sel = document.getElementById('angBulan');
+    const tahun = document.getElementById('angTahun').value;
+    sel.innerHTML = NAMA_BULAN.map((n, i) => {
+      const kunci = tahun + '-' + String(i + 1).padStart(2, '0');
+      return `<option value="${i}">${n}${angAdaData(kunci) ? ' ✓' : ''}</option>`;
+    }).join('');
+    sel.value = String(pilih);
+  }
+
+  function angInit() {
+    const kini = new Date();
+    const sel = document.getElementById('angTahun');
+    let opsyen = '';
+    for (let t = kini.getFullYear() - 1; t <= kini.getFullYear() + 2; t++) opsyen += `<option value="${t}">${t}</option>`;
+    sel.innerHTML = opsyen;
+    sel.value = String(kini.getFullYear());
+    angIsiBulan(kini.getMonth());
+    angPaparBulan();
+  }
+
+  function angTukarTahun() {
+    angIsiBulan(document.getElementById('angBulan').value);
+    angPaparBulan();
+  }
+
+  function angBinaBaris(nama, amaun) {
+    const div = document.createElement('div');
+    div.className = 'ang-row';
+    div.innerHTML = `
+      <span class="ang-no"></span>
+      <input type="text" class="ang-nama" placeholder="Contoh: Kereta" value="${esc(nama)}" oninput="angKira()">
+      <input type="number" class="ang-amaun" inputmode="decimal" placeholder="0.00" value="${amaun === '' ? '' : esc(amaun)}" oninput="angKira()">
+      <button type="button" class="ang-x" onclick="angBuang(this)">✕</button>`;
+    return div;
+  }
+
+  function angNomborSemula() {
+    document.querySelectorAll('#angSenarai .ang-row').forEach((r, i) => {
+      r.querySelector('.ang-no').textContent = (i + 1) + '.';
+    });
+  }
+
+  function angTambah(nama = '', amaun = '') {
+    document.getElementById('angSenarai').appendChild(angBinaBaris(nama, amaun));
+    angNomborSemula();
+    if (nama === '' && amaun === '') angKira();
+  }
+
+  function angBuang(btn) {
+    btn.closest('.ang-row').remove();
+    angNomborSemula();
+    angKira();
+  }
+
+  function angKira() {
+    angKotor = true;
+    const pendapatan = parseFloat(document.getElementById('angPendapatan').value) || 0;
+    let jumlah = 0;
+    document.querySelectorAll('#angSenarai .ang-amaun').forEach(i => { jumlah += parseFloat(i.value) || 0; });
+    const baki = pendapatan - jumlah;
+    document.getElementById('angPapPendapatan').textContent = 'RM ' + pendapatan.toFixed(2);
+    document.getElementById('angPapJumlah').textContent = 'RM ' + jumlah.toFixed(2);
+    const el = document.getElementById('angPapBaki');
+    el.textContent = (baki < 0 ? '-RM ' : 'RM ') + Math.abs(baki).toFixed(2);
+    el.classList.toggle('negatif', baki < 0);
+  }
+
+  function angIsiBorang(pendapatan, items) {
+    document.getElementById('angPendapatan').value = pendapatan === '' ? '' : String(pendapatan);
+    document.getElementById('angSenarai').innerHTML = '';
+    if (items.length === 0) angTambah();
+    else items.forEach(it => angTambah(it.nama, it.amaun));
+    angNomborSemula();
+    angKira();
+    angKotor = false;
+  }
+
+  function angPaparBulan() {
+    const kunci = angKunci();
+    const baris = anggaranData.filter(r => r.bulan === kunci);
+    const p = baris.find(r => r.jenis === 'PENDAPATAN');
+    const items = baris.filter(r => r.jenis === 'BELANJA').map(r => ({ nama: r.nama, amaun: r.amaun }));
+    angIsiBorang(p ? p.amaun : '', items);
+    document.getElementById('angInfo').textContent = baris.length
+      ? 'Anggaran ' + NAMA_BULAN[Number(document.getElementById('angBulan').value)] + ' ' + document.getElementById('angTahun').value + ' telah disimpan.'
+      : 'Belum ada anggaran untuk bulan ini.';
+  }
+
+  function angTerima(res) {
+    anggaranData = Array.isArray(res.anggaran) ? res.anggaran : [];
+    angIsiBulan(document.getElementById('angBulan').value);
+  }
+
+  async function angMuatPelayan() {
+    try {
+      const res = await panggilSheetsPOST({ action: 'anggaranList' });
+      angTerima(res);
+      if (!angKotor) angPaparBulan();
+    } catch (e) {
+      document.getElementById('angInfo').textContent = 'Tidak dapat memuatkan anggaran: ' + e.message;
+    }
+  }
+
+  async function angSimpan() {
+    const pendapatanTeks = document.getElementById('angPendapatan').value.trim();
+    if (pendapatanTeks === '' || isNaN(parseFloat(pendapatanTeks))) {
+      tunjukStatus('', 'Sila isi pendapatan bulan ini.', 'err'); return;
+    }
+    const items = [];
+    let ralat = false;
+    document.querySelectorAll('#angSenarai .ang-row').forEach(r => {
+      const nama = r.querySelector('.ang-nama').value.trim();
+      const amaunTeks = r.querySelector('.ang-amaun').value.trim();
+      if (!nama && amaunTeks === '') return;
+      if (!nama) { ralat = true; return; }
+      items.push({ nama: nama, amaun: parseFloat(amaunTeks) || 0 });
+    });
+    if (ralat) { tunjukStatus('', 'Sila isi nama bagi setiap item yang ada amaun.', 'err'); return; }
+    const btn = document.getElementById('btnAngSimpan');
+    btn.disabled = true;
+    tunjukStatus('', 'Menyimpan anggaran...', 'wait');
+    try {
+      const res = await panggilSheetsPOST({ action: 'anggaranSimpan', bulan: angKunci(), pendapatan: parseFloat(pendapatanTeks), items: items });
+      angTerima(res);
+      angPaparBulan();
+      tunjukStatus('', 'Anggaran disimpan ✓', 'ok');
+    } catch (e) {
+      tunjukStatus('', 'Gagal simpan: ' + e.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function angSalin() {
+    const kunci = angKunci();
+    const bulanLepas = anggaranData.map(r => r.bulan).filter(b => b < kunci).sort().pop();
+    if (!bulanLepas) { tunjukStatus('', 'Tiada anggaran bulan sebelumnya untuk disalin.', 'err'); return; }
+    const baris = anggaranData.filter(r => r.bulan === bulanLepas);
+    const p = baris.find(r => r.jenis === 'PENDAPATAN');
+    const items = baris.filter(r => r.jenis === 'BELANJA').map(r => ({ nama: r.nama, amaun: r.amaun }));
+    angIsiBorang(p ? p.amaun : '', items);
+    angKotor = true;
+    document.getElementById('angInfo').textContent = 'Disalin daripada ' + bulanLepas + '. Semak dan tekan Simpan Anggaran.';
+  }
+
+  async function angPadam() {
+    const kunci = angKunci();
+    if (!angAdaData(kunci)) { tunjukStatus('', 'Tiada anggaran tersimpan untuk bulan ini.', 'err'); return; }
+    if (!confirm('Padam anggaran ' + kunci + '? Tindakan ini tidak boleh dibatalkan.')) return;
+    tunjukStatus('', 'Memadam...', 'wait');
+    try {
+      const res = await panggilSheetsPOST({ action: 'anggaranPadam', bulan: kunci });
+      angTerima(res);
+      angPaparBulan();
+      tunjukStatus('', 'Anggaran dipadam.', 'ok');
+    } catch (e) {
+      tunjukStatus('', 'Gagal padam: ' + e.message, 'err');
+    }
+  }
+</script>
+
+</body>
+</html>
