@@ -603,6 +603,8 @@
   .toast-ok { background: #ecfdf3; color: #166534; border-left-color: #22c55e; }
   .toast-err { background: #fdecec; color: #991b1b; border-left-color: #ef4444; }
   .toast-wait { background: #fffbeb; color: #92400e; border-left-color: #f59e0b; }
+  .modal-terkumpul { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+  .modal-terkumpul b { color: var(--ink); }
   .kembali-menu { display: inline-block; margin-bottom: 8px; color: var(--primary); font-weight: 700; font-size: 14px; text-decoration: none; }
   .ang-row { display: grid; grid-template-columns: 22px 1fr 100px 30px; gap: 6px; align-items: center; margin-bottom: 8px; }
   .ang-row input { margin-bottom: 0; min-height: 42px; padding: 8px 10px; font-size: 15px; }
@@ -662,6 +664,7 @@
         <div class="ov-item"><span class="ov-label">Jumlah Modal</span><span class="ov-value" id="ovModal">RM 0.00</span></div>
         <div class="ov-item"><span class="ov-label">Jumlah Belanja</span><span class="ov-value" id="ovBelanja">RM 0.00</span></div>
       </div>
+      <div class="info-line" style="margin:-4px 0 12px">Jumlah keseluruhan di atas tidak termasuk akaun MBB MAMA.</div>
       <div id="senaraiSumberKewangan"></div>
     </div>
   </div>
@@ -919,10 +922,17 @@
   const tambahanModal = {};
   const sejarahModal = {};
   const adjustmentSumber = {};
+  // masukBaharu = modal baharu yang ditaip dalam ruang "Masuk / Modal Baharu" (belum dikemas kini).
+  // Jumlah modal terkumpul yang telah disimpan kekal dalam danaMasukSumber dan tidak berubah
+  // sehingga KEMASKINI ditekan, jadi mengosongkan ruang ini tidak mengurangkan baki.
+  const masukBaharu = {};
+  // Akaun yang tidak dimasukkan dalam jumlah keseluruhan (Baki, Modal dan Belanja di bahagian atas)
+  const SUMBER_DIKECUALI_RINGKASAN = ['MBB MAMA'];
   SENARAI_SUMBER_UTAMA.forEach(n => {
     tambahanModal[n] = [barisKosong()];
     sejarahModal[n] = [];
     adjustmentSumber[n] = '';
+    masukBaharu[n] = '';
   });
 
   function dapatSumberDitolak(jenisSumber) {
@@ -1043,9 +1053,23 @@
     return parseFloat(adjustmentSumber[nama]) || 0;
   }
 
-  // Baki = Masuk/Modal + tambahan (belum disimpan) - Jumlah Belanja - Adjustment
+  function masukBaharuNilai(nama) {
+    return parseFloat(masukBaharu[nama]) || 0;
+  }
+
+  // Semua modal baharu yang belum disimpan (ruang Masuk/Modal Baharu + baris Tambah Modal Baharu)
+  function jumlahMasukBaru(nama) {
+    return jumlahTambahan(nama) + masukBaharuNilai(nama);
+  }
+
+  // Baki = Modal terkumpul (sudah disimpan) + modal baharu (belum disimpan) - Jumlah Belanja - Adjustment
   function hitungBaki(nama, modalAsas, keluar) {
-    return modalAsas + jumlahTambahan(nama) - keluar - dapatAdjustment(nama);
+    return modalAsas + jumlahMasukBaru(nama) - keluar - dapatAdjustment(nama);
+  }
+
+  function ubahMasukBaharu(i, nilai) {
+    masukBaharu[SENARAI_SUMBER_UTAMA[i]] = nilai;
+    kemasKiniPratontonSumber();
   }
 
   function binaBarisModalHTML(i, nama) {
@@ -1110,13 +1134,14 @@
             <div>
               <label>Masuk / Modal (RM)</label>
               <input type="number" step="0.01" inputmode="decimal" id="dana_${i}"
-                value="${masuk.toFixed(2)}" oninput="kemasKiniPratontonSumber()">
+                placeholder="0.00 (baharu)" value="${esc(masukBaharu[nama])}" oninput="ubahMasukBaharu(${i},this.value)">
             </div>
             <div>
               <label>Jumlah Belanja</label>
               <div class="sumber-terbelanja-box">RM ${keluar.toFixed(2)}</div>
             </div>
           </div>
+          <div class="modal-terkumpul">Modal terkumpul: <b>RM ${masuk.toFixed(2)}</b>. Selepas KEMASKINI, jumlah baharu ditambah ke baki dan ruang ini dikosongkan.</div>
           <div class="adj-wrap">
             <label>Adjustment (RM) — ditolak daripada baki (tekan KEMASKINI untuk simpan)</label>
             <input type="number" step="0.01" inputmode="decimal" id="adj_${i}"
@@ -1139,9 +1164,9 @@
   function kemasKiniRingkasanBaki() {
     const terbelanja = kiraTerbelanjaMengikutSumber();
     let modal = 0, belanja = 0, adj = 0;
-    SENARAI_SUMBER_UTAMA.forEach((nama, i) => {
-      const inp = document.getElementById('dana_' + i);
-      modal += (inp ? (parseFloat(inp.value) || 0) : (Number(danaMasukSumber[nama]) || 0)) + jumlahTambahan(nama);
+    SENARAI_SUMBER_UTAMA.forEach(nama => {
+      if (SUMBER_DIKECUALI_RINGKASAN.includes(nama)) return;
+      modal += (Number(danaMasukSumber[nama]) || 0) + jumlahMasukBaru(nama);
       belanja += Number(terbelanja[nama]) || 0;
       adj += dapatAdjustment(nama);
     });
@@ -1202,8 +1227,7 @@
   function kemasKiniPratontonSumber() {
     const terbelanja = kiraTerbelanjaMengikutSumber();
     SENARAI_SUMBER_UTAMA.forEach((nama, i) => {
-      const inp = document.getElementById('dana_' + i);
-      const modalAsas = inp ? (parseFloat(inp.value) || 0) : (Number(danaMasukSumber[nama]) || 0);
+      const modalAsas = Number(danaMasukSumber[nama]) || 0;
       const baki = hitungBaki(nama, modalAsas, Number(terbelanja[nama]) || 0);
       const lbl = document.getElementById('baki_' + i);
       if (lbl) {
@@ -1227,8 +1251,17 @@
 
     const butiranModal = [];
     const senaraiPayload = SENARAI_SUMBER_UTAMA.map((nama, i) => {
-      const inp = document.getElementById('dana_' + i);
-      const modalAsas = inp ? (parseFloat(inp.value) || 0) : (Number(danaMasukSumber[nama]) || 0);
+      const modalAsas = Number(danaMasukSumber[nama]) || 0;
+      const masukTerus = masukBaharuNilai(nama);
+      if (masukTerus !== 0) {
+        butiranModal.push({
+          id: 'm' + Date.now() + '-' + Math.floor(Math.random() * 100000),
+          tarikh: dapatTarikhSemasaTempatan(),
+          sumberDana: nama,
+          sumberModal: 'Masuk / Modal',
+          jumlah: masukTerus
+        });
+      }
       tambahanModal[nama].forEach(b => {
         const j = parseFloat(b.jumlah) || 0;
         if (j !== 0) {
@@ -1243,7 +1276,7 @@
       });
       return {
         sumber: nama,
-        danaMasuk: Number((modalAsas + jumlahTambahan(nama)).toFixed(2)),
+        danaMasuk: Number((modalAsas + jumlahMasukBaru(nama)).toFixed(2)),
         adjustment: dapatAdjustment(nama)
       };
     });
@@ -1261,7 +1294,7 @@
         sejarahModal[b.sumberDana].push({ id: b.id, tarikh: b.tarikh, sumber: b.sumberModal, jumlah: b.jumlah });
       });
 
-      SENARAI_SUMBER_UTAMA.forEach(n => { tambahanModal[n] = [barisKosong()]; });
+      SENARAI_SUMBER_UTAMA.forEach(n => { tambahanModal[n] = [barisKosong()]; masukBaharu[n] = ''; });
       paparKadSumberKewangan();
       tunjukStatus('statusSumber', 'Modal & baki terkini berjaya dikemas kini.');
     } catch (err) {
