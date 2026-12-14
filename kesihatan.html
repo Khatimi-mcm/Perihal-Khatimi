@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Kesihatan - Perihal Khatimi</title>
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--tx:#23201c;--mu:#7a7269;--ac:#1f5c4d;--ac2:#e8f0ed;--bd:#ded8cf;--dn:#b3382c;--wn:#b45309;--ok:#15803d;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#171614;--card:#222120;--tx:#f0ece5;--mu:#9b948a;--ac:#5fb59f;--ac2:#25332f;--bd:#37342f;--dn:#e0786c;--wn:#e0a458;--ok:#6fcf8b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+.w{max-width:560px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 60px}
+.back{display:inline-block;color:var(--ac);font-weight:700;font-size:14px;text-decoration:none;margin-bottom:8px}
+h1{font-size:20px;letter-spacing:.08em;margin:0 0 4px}
+.sub{color:var(--mu);font-size:13px;margin:0 0 14px}
+.tabs{display:flex;gap:8px;margin:12px 0 16px}
+.tabs button{flex:1;padding:10px 4px;border-radius:12px;border:1px solid var(--bd);color:var(--tx);font:inherit;font-size:14px;background:var(--card);cursor:pointer}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+h2{font-size:15px;letter-spacing:.06em;margin:0 0 12px;color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+.ct{font-weight:700;font-size:14px;letter-spacing:.04em;margin-bottom:6px}
+label{display:block;font-size:12px;color:var(--mu);margin:12px 0 4px;letter-spacing:.04em}
+input,select,textarea{width:100%;padding:11px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;min-height:44px}
+textarea{min-height:80px;resize:vertical}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+button{font:inherit}
+button.b{padding:11px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+button.p{width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-weight:600;cursor:pointer}
+button.p:disabled{opacity:.6}
+button.plus{width:100%;margin-top:10px;padding:12px;border:1.5px dashed var(--ac);border-radius:12px;background:var(--ac2);color:var(--ac);font-weight:700;cursor:pointer}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{background:var(--bg);border-radius:10px;padding:10px}
+.st small{display:block;color:var(--mu);font-size:11px;letter-spacing:.04em}
+.st b{font-size:19px}
+.st i{display:block;font-style:normal;font-size:12px;color:var(--mu);margin-top:2px}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--ac2);color:var(--ac)}
+.chip.wn{background:rgba(180,83,9,.14);color:var(--wn)}.chip.dn{background:rgba(179,56,44,.14);color:var(--dn)}.chip.ok{background:rgba(21,128,61,.14);color:var(--ok)}
+.delta{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--bd);font-size:14px}
+.delta:first-child{border-top:0}
+.delta b{font-size:18px}
+.up{color:var(--wn)}.down{color:var(--ok)}.same{color:var(--mu)}
+.it{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--bd);font-size:14px}
+.it:first-child{border-top:0}
+.it small{display:block;color:var(--mu);font-size:12px}
+.it button{background:none;border:0;color:var(--dn);cursor:pointer;font-size:16px;padding:0 4px;align-self:flex-start}
+.dh{display:flex;justify-content:space-between;font-weight:700;font-size:13px;margin:14px 0 2px;color:var(--ac)}
+.bar{height:8px;border-radius:99px;background:var(--bd);overflow:hidden;margin:8px 0 4px}
+.bar>div{height:100%;background:var(--ac);border-radius:99px}
+.bar.over>div{background:var(--wn)}
+.hint{font-size:12px;color:var(--mu);margin-top:6px;line-height:1.4}
+.note{text-align:center;color:var(--mu);font-size:13px;margin:14px 0}
+.mrow{border-top:1px dashed var(--bd);padding-top:6px;margin-top:6px}.mrow:first-of-type{border-top:0;margin-top:0}
+.minfo{font-size:12px;color:var(--mu);margin-top:6px;line-height:1.5}
+.minfo b{color:var(--tx)}.minfo .u{color:var(--wn)}
+.mtotal{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:700}
+details summary{cursor:pointer;color:var(--ac);font-weight:700;font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ac);color:#fff;padding:10px 18px;border-radius:99px;display:none;font-size:14px;max-width:90%;z-index:9}
+.more{width:100%;margin-top:8px}
+</style></head><body><div class="w" id="app"></div><div class="toast" id="toast"></div>
+<script>
+// ===== Anggaran kalori daripada diskripsi (nilai anggaran bagi 1 hidangan biasa) =====
+// [nama-nama alternatif dipisahkan |, kcal, bendera ('d' = minuman), kuantiti lalai]
+var FOODS=[
+["nasi putih|nasi|nasi kosong",260],["nasi lemak",500],["nasi goreng|nasi goreng kampung|nasi goreng cina|nasi goreng ayam",600],
+["nasi ayam|nasi ayam hainan|chicken rice",600],["nasi kandar",800],["nasi campur",700],
+["nasi beriani|nasi briyani|nasi biryani|beriani|briyani",830],["nasi kerabu",535],["nasi tomato",550],["nasi dagang",600],
+["nasi kukus",700],["nasi minyak",450],["lontong",350],["ketupat",120],["bubur nasi|bubur ayam|bubur",300],["pulut kuning|pulut",300],["lemang",200],
+["ayam goreng|ayam goreng berempah|fried chicken",270],["ayam masak merah",200],["ayam bakar|ayam panggang",180],["ayam masak kicap",180],
+["kari ayam|ayam kari",180],["rendang daging|rendang",210],["rendang ayam",200],["ikan goreng",200],["ikan bakar",150],["ikan bilis",50],
+["telur goreng|telur mata|telur mata kerbau",90],["telur dadar|omelet",130],["telur rebus|telur separuh masak|telur",78],
+["tempe goreng|tempe",70],["tahu goreng|tauhu goreng|tahu",80],["sayur kangkung|kangkung goreng|sayur sawi|sawi|bayam|sayur campur|sayur goreng|sayur|kangkung",80],["sambal",40],
+["dhal|dal|kuah dal|kuah dhal",60],["kuah kari",100],
+["roti canai|roti canai kosong",300],["roti telur",400],["roti bom",400],["roti planta|roti tisu",400],["roti sardin",450],["roti pisang",400],
+["roti bakar",150,"",2],["roti|roti putih",70],["thosai|tosai|dosa",120],["thosai masala|masala dosa",350],["chapati|capati",100],["naan|nan",260],
+["sandwic|sandwich",250],["oat|oatmeal|oat segera",150],["bijirin|cereal|cornflakes",200],
+["karipap",130],["pau",250],["kuih|kuih muih",120],["pisang goreng",120],["cekodok",80],["cucur udang|cucur",120],["apam balik",300],
+["cakoi|yau char kuey|yau cha kueh",290],["donut|donat",250],["kek",300],["biskut",40],["coklat",230],["kerepek|keropok",150],["kacang",170],
+["burger",400],["burger ayam",450],["pizza",280],["kentang goreng|french fries|fries",365],["ayam kfc|kfc",320],["nugget",50],
+["spaghetti|spagheti|pasta",500],["sushi",40],["sup ayam",150],["sup daging|sup tulang",200],["sup",150],["tomyam|tom yam",200],["salad",100],
+["bak kut teh",320],["maggi goreng",400],["maggi|mi segera|mee segera|maggi kari|maggi sup",350],["mee goreng mamak",660],["mee goreng|mi goreng",600],
+["bihun goreng|mee hoon goreng|mihun goreng",430],["bihun sup|mee hoon sup|mihun sup",300],
+["char kuey teow|char kway teow|kuey teow goreng|kway teow goreng|cktow",730],["kuey teow sup|kway teow sup",380],
+["mee rebus",520],["mee kari|curry mee",450],["mee sup",380],["mee wantan|wantan mee|wan tan mee",410],["pan mee",450],["hokkien mee",550],
+["kolo mee|mi kolo",470],["laksa|asam laksa|laksa penang|laksa johor",450],["soto",350],["rojak",440],["cendol",350],["ais kacang|abc",300],["ais krim",130],
+["satay|sate",55,"",10],
+["teh tarik",130,"d"],["teh o kosong|teh kosong|teh o tanpa gula",5,"d"],["teh o|teh o ais|teh o panas",70,"d"],["teh susu|teh c|teh halia",120,"d"],
+["kopi o kosong|kopi kosong",5,"d"],["kopi o",60,"d"],["kopi susu|kopi",130,"d"],["nescafe|kopi 3 dalam 1|3 dalam 1",100,"d"],
+["milo ais|milo",190,"d"],["horlicks",190,"d"],["air sirap|sirap",120,"d"],["air bandung|bandung",150,"d"],
+["air kosong|air masak|air putih|air mineral|air",0,"d"],["jus oren|jus",110,"d"],["air tebu",180,"d"],["air kelapa",60,"d"],
+["susu rendah lemak|susu skim",100,"d"],["susu soya|soya",120,"d"],["susu",150,"d"],["yogurt|yoghurt",100],
+["coca cola|pepsi|sprite|air bergas|soda|coke",140,"d"],["100 plus|100plus|isotonik",80,"d"],["smoothie",200,"d"],["protein shake|whey",130,"d"],
+["pisang",90],["epal",80],["oren|limau oren",60],["tembikai",50],["betik",60],["mangga|mempelam",150],["jambu",70],["anggur",60],["nanas",40],["kurma",25],["durian",80],["madu",60],["gula",16]
+];
+var NUMW={satu:1,dua:2,tiga:3,empat:4,lima:5,enam:6,tujuh:7,lapan:8,sembilan:9,sepuluh:10,one:1,two:2,three:3,four:4,five:5,six:6,"½":0.5,setengah:0.5,separuh:0.5,half:0.5,suku:0.25};
+var SE={sepinggan:1,sebiji:1,sebungkus:1,segelas:1,semangkuk:1,sekeping:1,secawan:1,sebatang:1,seketul:1,sepotong:1,sebotol:1,sepaket:1,sebuah:1,sepiring:1,seekor:1,sehelai:1,sesudu:1,sebutir:1,secucuk:1,sebekas:1};
+var UNIT={pinggan:1,mangkuk:1,keping:1,biji:1,cawan:1,gelas:1,bungkus:1,ketul:1,batang:1,potong:1,botol:1,paket:1,tin:1,cucuk:1,sudu:1,butir:1,ekor:1,helai:1,set:1,hidangan:1,porsi:1,cup:1,piece:1,plate:1,bowl:1,glass:1,slice:1,pcs:1,pc:1,kali:1,ulas:1,bekas:1,helaian:1,genggam:1};
+var NOISE={dan:1,dengan:1,serta:1,yang:1,sedikit:1,panas:1,sejuk:1,biasa:1,ais:1,manis:1,makan:1,minum:1,sarapan:1,pagi:1,tengah:1,hari:1,malam:1,petang:1,lunch:1,dinner:1,breakfast:1,ada:1,sama:1,lagi:1,tambah:1,extra:1,bersama:1,with:1,and:1,di:1,kedai:1,rumah:1,untuk:1,pada:1,tadi:1,jam:1,x:1};
+var MODW={kecil:0.7,besar:1.4,jumbo:1.6};
+var _idx=null;
+function _build(){_idx=[];FOODS.forEach(function(f){f[0].split("|").forEach(function(a){_idx.push({t:a.split(" "),k:f[1],d:f[2]==="d",dq:f[3]||1,n:a})})});_idx.sort(function(a,b){return b.t.length-a.t.length})}
+function _num(t){if(t===undefined)return null;if(/^\d+([.,]\d+)?$/.test(t))return parseFloat(t.replace(",","."));var m=t.match(/^(\d+)\/(\d+)$/);if(m)return +m[1]/+m[2];m=t.match(/^x(\d+)$|^(\d+)x$/);if(m)return +(m[1]||m[2]);if(NUMW.hasOwnProperty(t))return NUMW[t];if(SE.hasOwnProperty(t))return 1;return null}
+function _match(tk,i){for(var j=0;j<_idx.length;j++){var a=_idx[j],ok=i+a.t.length<=tk.length;for(var x=0;ok&&x<a.t.length;x++)if(tk[i+x]!==a.t[x])ok=false;if(ok)return a}return null}
+// Mengembalikan {jumlah, item:[{n,q,k}], tidakDikenali:[]}
+function anggarKalori(teks){
+ if(!_idx)_build();
+ var tk=String(teks||"").toLowerCase().replace(/½/g," ½ ").replace(/[^a-z0-9\u00bd\/.,\s]/g," ").replace(/[,.](?!\d)/g," ").replace(/(^|\D)[,.]/g,"$1 ").replace(/\s+/g," ").trim().split(" ").filter(Boolean);
+ var res=[],unk=[],pend=null,mod=1,last=null,lastEnd=-1,i=0;
+ while(i<tk.length){
+  var t=tk[i],m=_match(tk,i);
+  if(m){
+   var q=pend!==null?pend:m.dq;pend=null;
+   var nx=_num(tk[i+m.t.length]);
+   if(q===m.dq&&nx!==null&&!SE.hasOwnProperty(tk[i+m.t.length])){var after=tk[i+m.t.length+1];if(after===undefined||UNIT[after]||!_match(tk,i+m.t.length+1)){q=nx;i++}}
+   last={n:m.n,q:q,k:m.k*mod,d:m.d};res.push(last);mod=1;i+=m.t.length;lastEnd=i;
+   if(i<tk.length&&UNIT[tk[i]]&&q!==m.dq)i++;
+   continue}
+  if(t==="kurang"&&tk[i+1]==="manis"){if(last&&last.d)last.k*=0.85;i+=2;continue}
+  if(t==="tanpa"&&tk[i+1]==="gula"){if(last&&last.d)last.k*=0.5;i+=2;continue}
+  if(MODW.hasOwnProperty(t)){if(last&&lastEnd===i)last.k*=MODW[t];else mod=MODW[t];i++;continue}
+  var v=_num(t);
+  if(v!==null){if(pend!==null&&v<1&&pend>=1&&!SE.hasOwnProperty(t))pend+=v;else pend=v;i++;continue}
+  if(UNIT[t]||NOISE[t]){i++;continue}
+  if(t.length>1&&unk.indexOf(t)<0)unk.push(t);
+  i++}
+ var jumlah=0;res.forEach(function(r){r.kal=Math.round(r.q*r.k);jumlah+=r.kal});
+ return{jumlah:Math.round(jumlah),item:res,tidakDikenali:unk}}
+
+// ===== Sambungan & kata laluan (sama seperti halaman lain) =====
+var API="https://script.google.com/macros/s/AKfycbw8oj5z2EWh4W97daQnheHjDZEy9F1MSvkICTAEqK6eYTEvE5StJ-zPkno378zrWNfM/exec";
+function dapatPW(){try{return sessionStorage.getItem("kh_pw_s")||localStorage.getItem("kh_pw")||""}catch(e){return ""}}
+function keLogin(){window.location.href="./"}
+if(!dapatPW())keLogin();
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function p2(n){return String(n).padStart(2,"0")}
+function iso(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
+function today(){return iso(new Date())}
+function nowTime(){var d=new Date();return p2(d.getHours())+":"+p2(d.getMinutes())}
+function ftarikh(s){var p=String(s||"").split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:""}
+var HARI=["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"];
+function namaHari(s){var d=new Date(s+"T00:00:00");return isNaN(d)?"":HARI[d.getDay()]}
+function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},2600)}
+function n1(x){return (Math.round(x*10)/10).toFixed(1)}
+function call(o){o.pw=dapatPW();
+ if(!o.pw){keLogin();return Promise.reject(new Error("Sila log masuk."))}
+ var tamat=new Promise(function(_,t){setTimeout(function(){t(new Error("Masa tamat sambungan."))},30000)});
+ return Promise.race([fetch(API,{method:"POST",body:JSON.stringify(o)}).then(function(r){return r.json()}),tamat]).then(function(j){
+  if(j&&j.auth){try{sessionStorage.removeItem("kh_pw_s");localStorage.removeItem("kh_pw")}catch(e){}keLogin();throw new Error(j.error||"Kata laluan salah.")}
+  if(!j||!j.ok)throw new Error((j&&j.error)||"Ralat pelayan.");
+  return j})}
+
+// ===== Data & cache setempat =====
+var bSentuh=false;
+var K={profil:[],tetapan:{},fizikal:[],makan:[],penuh:false,dimuat:false},TAB="p",PG={s:10,f:20,m:20};
+function simpanCache(){try{localStorage.setItem("kh_kes",JSON.stringify(K))}catch(e){}}
+try{var c=JSON.parse(localStorage.getItem("kh_kes")||"null");if(c&&c.profil){K=c;K.dimuat=false}}catch(e){}
+function sejakLalai(){var d=new Date();d.setDate(d.getDate()-180);return iso(d)}
+function muat(penuh){return call({action:"kes_list",sejak:penuh?"":sejakLalai()}).then(function(j){K=j.data;K.dimuat=true;simpanCache();dyn()})}
+function ralat(e){if(e&&e.message&&e.message.indexOf("log masuk")<0)toast("Ralat: "+e.message)}
+
+// ===== Pengiraan kesihatan =====
+function profilTertib(){return K.profil.slice().sort(function(a,b){return a.tarikh<b.tarikh?-1:a.tarikh>b.tarikh?1:0})}
+function terkini(){var p=profilTertib();return p.length?p[p.length-1]:null}
+function sehingga(tarikh){var h=null;profilTertib().forEach(function(e){if(e.tarikh<=tarikh)h=e});return h}
+function bmi(b,t){return t>0?b/Math.pow(t/100,2):0}
+function katBMI(v){if(v<18.5)return["Kurang berat","wn"];if(v<25)return["Normal","ok"];if(v<30)return["Berlebihan berat","wn"];return["Obes","dn"]}
+function umur(){var l=K.tetapan.lahir;if(!l)return 0;var d=new Date(l+"T00:00:00"),n=new Date(),u=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))u--;return u}
+function keperluanKalori(){var e=terkini(),j=K.tetapan.jantina,u=umur();if(!e||!j||!u)return 0;
+ var bmr=10*e.berat+6.25*e.tinggi-5*u+(j==="L"?5:-161),f={1:1.2,2:1.375,3:1.55,4:1.725}[K.tetapan.aktiviti||"2"]||1.375;return Math.round(bmr*f/10)*10}
+function riskPinggang(p){var j=K.tetapan.jantina;if(!p||!j)return null;var had=j==="L"?90:80;return p>=had?["Berisiko (≥"+had+" cm)","dn"]:["Dalam had ("+had+" cm)","ok"]}
+
+// ===== Rangka halaman =====
+function render(){
+ $("app").innerHTML='<a class="back" href="./">‹ Menu Utama</a><h1>KESIHATAN</h1><p class="sub">Profail, gerakan fizikal dan makanan</p>'+
+ '<div class="tabs"><button id="tp" class="'+(TAB=="p"?"on":"")+'">Profail</button><button id="tf" class="'+(TAB=="f"?"on":"")+'">Fizikal</button><button id="tm" class="'+(TAB=="m"?"on":"")+'">Makanan</button></div><div id="body"></div>'+
+ '<p class="hint" style="text-align:center">Maklumat ini sebagai panduan sahaja, bukan diagnosis. Rujuk doktor atau pegawai pemakanan untuk nasihat perubatan.</p>';
+ $("tp").onclick=function(){TAB="p";render()};$("tf").onclick=function(){TAB="f";render()};$("tm").onclick=function(){TAB="m";render()};
+ if(TAB=="p")pForm();else if(TAB=="f")fForm();else mForm();
+ dyn()}
+function dyn(){if(!$("body"))return;if(TAB=="p")pDyn();else if(TAB=="f")fDyn();else mDyn()}
+function gagal(btn,teks){btn.disabled=false;btn.textContent=teks}
+
+// ===== 1. PROFAIL KESIHATAN =====
+function pForm(){var e=terkini(),s=K.tetapan;
+ $("body").innerHTML='<h2>PROFAIL KESIHATAN</h2>'+
+ '<div class="card"><div class="ct">Rekod Ukuran Baharu</div>'+
+ '<div class="row"><div><label>BERAT (kg)</label><input id="pBerat" type="number" step="0.1" inputmode="decimal" placeholder="0.0"></div><div><label>TARIKH</label><input id="pTarikh" type="date" value="'+today()+'"></div></div>'+
+ '<div class="row"><div><label>TINGGI (cm)</label><input id="pTinggi" type="number" step="0.1" inputmode="decimal" placeholder="cm" value="'+(e?e.tinggi:"")+'"></div><div><label>LILIT PINGGANG (cm)</label><input id="pPinggang" type="number" step="0.1" inputmode="decimal" placeholder="cm"></div></div>'+
+ '<details style="margin-top:12px"><summary>Maklumat tambahan (pilihan)</summary><div class="row"><div><label>TEKANAN DARAH (sistolik)</label><input id="pSis" type="number" inputmode="numeric" placeholder="120"></div><div><label>(diastolik)</label><input id="pDia" type="number" inputmode="numeric" placeholder="80"></div></div><label>CATATAN</label><input id="pCat" placeholder="Contoh: selepas bersenam"></details>'+
+ '<button class="p" id="pSimpan">Simpan Ukuran</button></div>'+
+ '<div id="pRingkas"></div>'+
+ '<div class="card"><div class="ct">Bandingkan Perubahan</div><div class="row"><div><label>DARI TARIKH</label><input id="bDari" type="date"></div><div><label>HINGGA TARIKH</label><input id="bHingga" type="date"></div></div><div id="pBeza" style="margin-top:8px"></div></div>'+
+ '<details class="card"><summary>Tetapan profil (jantina, umur, aktiviti)</summary><div class="row"><div><label>JANTINA</label><select id="tJantina"><option value="">-</option><option value="L"'+(s.jantina==="L"?" selected":"")+'>Lelaki</option><option value="P"'+(s.jantina==="P"?" selected":"")+'>Perempuan</option></select></div><div><label>TARIKH LAHIR</label><input id="tLahir" type="date" value="'+esc(s.lahir||"")+'"></div></div>'+
+ '<label>TAHAP AKTIVITI HARIAN</label><select id="tAkt"><option value="1">Jarang bersenam (kerja duduk)</option><option value="2">Ringan (1-3 hari seminggu)</option><option value="3">Sederhana (3-5 hari seminggu)</option><option value="4">Aktif (6-7 hari seminggu)</option></select>'+
+ '<label>SASARAN BERAT (kg, pilihan)</label><input id="tSasaran" type="number" step="0.1" inputmode="decimal" value="'+esc(s.sasaran&&s.sasaran!=="NaN"?s.sasaran:"")+'">'+
+ '<button class="p" id="tSimpan">Simpan Tetapan</button><p class="hint">Jantina dan umur digunakan untuk menilai lilit pinggang dan menganggar keperluan kalori harian.</p></details>'+
+ '<div class="card"><div class="ct">Sejarah Ukuran</div><div id="pSejarah"></div></div>';
+ $("tAkt").value=s.aktiviti||"2";
+ $("bDari").oninput=function(){bSentuh=true;pBeza()};$("bHingga").oninput=function(){bSentuh=true;pBeza()};
+ $("pSimpan").onclick=function(){var b=$("pSimpan");
+  var o={action:"kes_profil_simpan",tarikh:$("pTarikh").value,berat:$("pBerat").value,tinggi:$("pTinggi").value,pinggang:$("pPinggang").value,sis:$("pSis").value,dia:$("pDia").value,catatan:$("pCat").value.trim()};
+  if(!o.tarikh){toast("Pilih tarikh");return}if(!o.berat){toast("Isi berat");return}if(!o.tinggi){toast("Isi tinggi");return}
+  b.disabled=true;b.textContent="Menyimpan...";
+  call(o).then(function(j){K.profil=K.profil.filter(function(x){return x.tarikh!==o.tarikh});
+   K.profil.push({id:j.id,tarikh:o.tarikh,berat:+o.berat,tinggi:+o.tinggi,pinggang:o.pinggang===""?"":+o.pinggang,sis:o.sis===""?"":+o.sis,dia:o.dia===""?"":+o.dia,catatan:o.catatan});
+   simpanCache();toast("Disimpan ✓");$("pBerat").value="";$("pPinggang").value="";$("pSis").value="";$("pDia").value="";$("pCat").value="";gagal(b,"Simpan Ukuran");dyn()}).catch(function(e){ralat(e);gagal(b,"Simpan Ukuran")})};
+ $("tSimpan").onclick=function(){var b=$("tSimpan");b.disabled=true;b.textContent="Menyimpan...";
+  var o={action:"kes_tetapan_simpan",jantina:$("tJantina").value,lahir:$("tLahir").value,aktiviti:$("tAkt").value,sasaran:$("tSasaran").value};
+  call(o).then(function(){K.tetapan={jantina:o.jantina,lahir:o.lahir,aktiviti:o.aktiviti,sasaran:o.sasaran};simpanCache();toast("Tetapan disimpan ✓");gagal(b,"Simpan Tetapan");dyn()}).catch(function(e){ralat(e);gagal(b,"Simpan Tetapan")})}}
+function pDyn(){var e=terkini(),R=$("pRingkas");
+ if(!e){R.innerHTML='<div class="card"><p class="note" style="margin:0">'+(K.dimuat?"Belum ada ukuran. Rekod ukuran pertama anda di atas.":"Memuatkan...")+'</p></div>'}
+ else{var b=bmi(e.berat,e.tinggi),kb=katBMI(b),rp=riskPinggang(e.pinggang),h=e.tinggi/100,lo=18.5*h*h,hi=24.9*h*h,kal=keperluanKalori();
+  var wh=e.pinggang?e.pinggang/e.tinggi:0,wk=wh?(wh<0.5?["Baik (<0.5)","ok"]:wh<0.6?["Risiko meningkat","wn"]:["Risiko tinggi","dn"]):null;
+  var bp=(e.sis&&e.dia)?e.sis+"/"+e.dia:"";
+  R.innerHTML='<div class="card"><div class="ct">Ringkasan Semasa <span class="hint" style="font-weight:400">('+ftarikh(e.tarikh)+')</span></div><div class="stats">'+
+  '<div class="st"><small>BERAT</small><b>'+n1(e.berat)+' kg</b>'+(K.tetapan.sasaran&&+K.tetapan.sasaran?'<i>Sasaran '+n1(+K.tetapan.sasaran)+' kg ('+(e.berat>+K.tetapan.sasaran?"lebih "+n1(e.berat-K.tetapan.sasaran):"cukup / kurang "+n1(K.tetapan.sasaran-e.berat))+' kg)</i>':"")+'</div>'+
+  '<div class="st"><small>TINGGI</small><b>'+n1(e.tinggi)+' cm</b></div>'+
+  '<div class="st"><small>BMI</small><b>'+n1(b)+'</b><i><span class="chip '+kb[1]+'">'+kb[0]+'</span></i></div>'+
+  '<div class="st"><small>LILIT PINGGANG</small><b>'+(e.pinggang?n1(e.pinggang)+" cm":"-")+'</b>'+(rp?'<i><span class="chip '+rp[1]+'">'+rp[0]+'</span></i>':(e.pinggang?'<i>Isi jantina dalam tetapan untuk penilaian</i>':""))+'</div>'+
+  (wk?'<div class="st"><small>NISBAH PINGGANG:TINGGI</small><b>'+wh.toFixed(2)+'</b><i><span class="chip '+wk[1]+'">'+wk[0]+'</span></i></div>':"")+
+  '<div class="st"><small>JULAT BERAT SIHAT</small><b>'+n1(lo)+" - "+n1(hi)+'</b><i>kg (BMI 18.5 - 24.9)</i></div>'+
+  (kal?'<div class="st"><small>KEPERLUAN KALORI</small><b>≈ '+kal.toLocaleString("en-US")+'</b><i>kcal sehari (anggaran)</i></div>':"")+
+  (bp?'<div class="st"><small>TEKANAN DARAH</small><b>'+bp+'</b><i><span class="chip '+(e.sis>=140||e.dia>=90?"dn":"ok")+'">'+(e.sis>=140||e.dia>=90?"Tinggi":"Biasa")+'</span></i></div>':"")+
+  '</div></div>'}
+ var p=profilTertib();
+ if(p.length&&(!bSentuh||!$("bHingga").value)){$("bHingga").value=p[p.length-1].tarikh;$("bDari").value=p[0].tarikh}
+ pBeza();
+ var s=p.slice().reverse(),h="";
+ s.slice(0,PG.s).forEach(function(x){h+='<div class="it"><div><b>'+ftarikh(x.tarikh)+'</b> · '+n1(x.berat)+' kg · BMI '+n1(bmi(x.berat,x.tinggi))+'<small>'+(x.pinggang?"Pinggang "+n1(x.pinggang)+" cm":"")+(x.sis?(x.pinggang?" · ":"")+"TD "+x.sis+"/"+x.dia:"")+(x.catatan?" · "+esc(x.catatan):"")+'</small></div><button data-id="'+esc(x.id)+'">✕</button></div>'});
+ if(s.length>PG.s)h+='<button class="b more" id="pMore">Muat lagi</button>';
+ $("pSejarah").innerHTML=h||'<p class="note" style="margin:0">Tiada rekod.</p>';
+ if($("pMore"))$("pMore").onclick=function(){PG.s+=10;pDyn()};
+ document.querySelectorAll("#pSejarah button[data-id]").forEach(function(bt){bt.onclick=function(){if(!confirm("Padam ukuran ini?"))return;call({action:"kes_profil_padam",id:bt.dataset.id}).then(function(){K.profil=K.profil.filter(function(x){return x.id!==bt.dataset.id});simpanCache();dyn()}).catch(ralat)}})}
+function delta(label,a,b,unit,naik,turun,dp){var d=b-a,ad=Math.abs(d),cls=ad<0.05?"same":d>0?"up":"down",tanda=ad<0.05?"":d>0?"+":"−",ikon=ad<0.05?"":d>0?"▲ ":"▼ ",ket=ad<0.05?"Tiada perubahan":d>0?naik:turun;
+ return '<div class="delta"><div>'+label+'<br><small class="hint">'+n1(a)+' → '+n1(b)+' '+unit+'</small></div><div style="text-align:right"><b class="'+cls+'">'+tanda+n1(ad)+' '+unit+'</b><br><small class="'+cls+'">'+ikon+ket+'</small></div></div>'}
+function pBeza(){var d1=$("bDari").value,d2=$("bHingga").value,R=$("pBeza");
+ if(!K.profil.length){R.innerHTML='<p class="hint">Rekod sekurang-kurangnya satu ukuran dahulu.</p>';return}
+ if(!d1||!d2){R.innerHTML='<p class="hint">Pilih dua tarikh.</p>';return}
+ var a=sehingga(d1),b=sehingga(d2);
+ if(!a||!b){R.innerHTML='<p class="hint">Tiada rekod pada atau sebelum tarikh itu.</p>';return}
+ var h='<p class="hint">Menggunakan ukuran '+ftarikh(a.tarikh)+' dan '+ftarikh(b.tarikh)+(a===b?" (rekod yang sama)":"")+'.</p>';
+ h+=delta("Beza Berat",a.berat,b.berat,"kg","Naik","Turun");
+ h+=delta("Beza BMI",bmi(a.berat,a.tinggi),bmi(b.berat,b.tinggi),"","Naik","Turun");
+ if(a.pinggang&&b.pinggang)h+=delta("Beza Lilit Pinggang",a.pinggang,b.pinggang,"cm","Bertambah","Berkurang");
+ else h+='<div class="delta"><div>Beza Lilit Pinggang</div><small class="hint">Lilit pinggang tiada pada salah satu tarikh.</small></div>';
+ R.innerHTML=h}
+
+// ===== 2. GERAKAN FIZIKAL =====
+var AKT=[["Larian",9],["Berjalan pantas (Briskwalk)",4.3],["Berjalan santai",3],["Senaman kekuatan (Strength)",5],["Berbasikal",7.5],["Berenang",6],["HIIT / Kardio",8],["Yoga / Regangan",2.5],["Sukan (badminton, bola, dll)",7],["Lain-lain",4]];
+function kalBakar(akt,minit){var e=terkini(),m=0;AKT.forEach(function(a){if(a[0]===akt)m=a[1]});return(e&&m&&minit>0)?Math.round(m*e.berat*minit/60):""}
+function fForm(){
+ $("body").innerHTML='<h2>GERAKAN FIZIKAL</h2><div class="card"><div class="ct">Rekod Aktiviti</div>'+
+ '<div class="row"><div><label>TARIKH</label><input id="fTarikh" type="date" value="'+today()+'"></div><div><label>MASA</label><input id="fMasa" type="time" value="'+nowTime()+'"></div></div>'+
+ '<label>AKTIVITI</label><select id="fAkt">'+AKT.map(function(a){return "<option>"+esc(a[0])+"</option>"}).join("")+'</select>'+
+ '<label>TEMPOH MASA (minit)</label><input id="fMinit" type="number" inputmode="numeric" placeholder="Contoh: 45">'+
+ '<label>DISKRIPSI</label><textarea id="fDesc" placeholder="Catatan aktiviti: jarak, laluan, set dan ulangan..."></textarea>'+
+ '<div class="hint" id="fKal"></div><button class="p" id="fSimpan">Simpan Aktiviti</button></div>'+
+ '<div id="fRingkas"></div><div class="card"><div class="ct">Sejarah Aktiviti</div><div id="fSenarai"></div></div>';
+ function kira(){var k=kalBakar($("fAkt").value,+$("fMinit").value);$("fKal").textContent=k!==""?"Anggaran kalori terbakar: ≈ "+k+" kcal (berdasarkan berat terkini)":($("fMinit").value&&!terkini()?"Rekod berat di Profail untuk anggaran kalori terbakar.":"")}
+ $("fAkt").oninput=kira;$("fMinit").oninput=kira;
+ $("fSimpan").onclick=function(){var b=$("fSimpan");var minit=+$("fMinit").value;
+  if(!minit||minit<1){toast("Isi tempoh masa (minit)");return}
+  var o={action:"kes_fizikal_simpan",tarikh:$("fTarikh").value,masa:$("fMasa").value,aktiviti:$("fAkt").value,minit:minit,desc:$("fDesc").value.trim(),kalori:kalBakar($("fAkt").value,minit)};
+  if(!o.tarikh||!o.masa){toast("Pilih tarikh dan masa");return}
+  b.disabled=true;b.textContent="Menyimpan...";
+  call(o).then(function(j){K.fizikal.push({id:j.id,tarikh:o.tarikh,masa:o.masa,aktiviti:o.aktiviti,minit:o.minit,desc:o.desc,kalori:o.kalori});simpanCache();toast("Disimpan ✓");$("fMinit").value="";$("fDesc").value="";kira();gagal(b,"Simpan Aktiviti");dyn()}).catch(function(e){ralat(e);gagal(b,"Simpan Aktiviti")})}}
+function fDyn(){var tahun=today(),d=new Date();d.setDate(d.getDate()-6);var mula=iso(d),minggu=K.fizikal.filter(function(x){return x.tarikh>=mula&&x.tarikh<=tahun}),jm=minggu.reduce(function(s,x){return s+x.minit},0),jk=minggu.reduce(function(s,x){return s+(+x.kalori||0)},0),pct=Math.min(100,Math.round(jm/150*100));
+ $("fRingkas").innerHTML='<div class="card"><div class="ct">7 Hari Terakhir</div><div class="stats"><div class="st"><small>SESI</small><b>'+minggu.length+'</b></div><div class="st"><small>JUMLAH MASA</small><b>'+jm+' min</b></div></div><div class="bar'+(jm>=150?"":"")+'"><div style="width:'+pct+'%"></div></div><div class="hint">Sasaran sekurang-kurangnya 150 minit seminggu (aktiviti sederhana) — '+(jm>=150?"sasaran dicapai ✓":"baki "+(150-jm)+" minit")+(jk?". Anggaran terbakar ≈ "+jk+" kcal.":".")+'</div></div>';
+ var s=K.fizikal.slice().sort(function(a,b){var x=a.tarikh+a.masa,y=b.tarikh+b.masa;return x<y?1:x>y?-1:0}),h="",t="",tamp=s.slice(0,PG.f);
+ tamp.forEach(function(x){if(x.tarikh!==t){t=x.tarikh;var tot=s.filter(function(y){return y.tarikh===t}).reduce(function(a,y){return a+y.minit},0);h+='<div class="dh"><span>'+namaHari(t)+", "+ftarikh(t)+'</span><span>'+tot+' min</span></div>'}
+  h+='<div class="it"><div><b>'+esc(x.masa)+'</b> · '+esc(x.aktiviti)+' · '+x.minit+' min'+(x.kalori!==""&&x.kalori!=null?' · ≈'+x.kalori+' kcal':"")+(x.desc?'<small>'+esc(x.desc)+'</small>':"")+'</div><button data-id="'+esc(x.id)+'">✕</button></div>'});
+ if(s.length>PG.f)h+='<button class="b more" id="fMore">Muat lagi</button>';
+ if(!K.penuh&&K.dimuat)h+='<button class="b more" id="fAll">Muat sejarah lebih lama</button>';
+ $("fSenarai").innerHTML=h||'<p class="note" style="margin:0">'+(K.dimuat?"Tiada aktiviti direkodkan.":"Memuatkan...")+'</p>';
+ if($("fMore"))$("fMore").onclick=function(){PG.f+=20;fDyn()};
+ if($("fAll"))$("fAll").onclick=function(){$("fAll").textContent="Memuatkan...";muat(true).catch(ralat)};
+ document.querySelectorAll("#fSenarai button[data-id]").forEach(function(bt){bt.onclick=function(){if(!confirm("Padam aktiviti ini?"))return;call({action:"kes_fizikal_padam",id:bt.dataset.id}).then(function(){K.fizikal=K.fizikal.filter(function(x){return x.id!==bt.dataset.id});simpanCache();dyn()}).catch(ralat)}})}
+
+// ===== 3. MAKANAN =====
+function mBaris(){var d=document.createElement("div");d.className="mrow";d.dataset.manual="0";
+ d.innerHTML='<label class="mno">HIDANGAN</label><input class="m-desc" placeholder="Contoh: 2 keping roti canai, teh tarik" autocomplete="off"><div class="minfo"></div>'+
+ '<div class="row" style="margin-top:6px;align-items:flex-end"><div><label>KALORI (kcal)</label><input class="m-kal" type="number" inputmode="numeric" placeholder="auto"></div><button type="button" class="b m-auto" style="flex:0 0 auto">↺ Auto</button><button type="button" class="b m-del" style="flex:0 0 auto">✕</button></div>';
+ var desc=d.querySelector(".m-desc"),kal=d.querySelector(".m-kal"),info=d.querySelector(".minfo");
+ function kemas(){var r=anggarKalori(desc.value);
+  if(d.dataset.manual!=="1")kal.value=(desc.value.trim()&&r.jumlah>0)?r.jumlah:"";
+  var h="";if(r.item.length)h+=r.item.map(function(i){return (i.q!==1?"<b>"+(Math.round(i.q*10)/10)+"×</b> ":"")+esc(i.n)+" <b>"+i.kal+"</b>"}).join(" + ");
+  if(r.tidakDikenali.length)h+=(h?"<br>":"")+'<span class="u">Tidak dikenali: '+esc(r.tidakDikenali.join(", "))+' — tulis nama lain atau isi kalori sendiri.</span>';
+  info.innerHTML=h;jumlahM()}
+ desc.oninput=function(){kemas()};
+ kal.oninput=function(){d.dataset.manual=kal.value===""?"0":"1";jumlahM()};
+ d.querySelector(".m-auto").onclick=function(){d.dataset.manual="0";kemas()};
+ d.querySelector(".m-del").onclick=function(){if(document.querySelectorAll(".mrow").length>1){d.remove();nomborM();jumlahM()}else{desc.value="";d.dataset.manual="0";kemas()}};
+ return d}
+function nomborM(){document.querySelectorAll(".mrow").forEach(function(r,i){r.querySelector(".mno").textContent="HIDANGAN "+(i+1)})}
+function jumlahM(){var t=0;document.querySelectorAll(".m-kal").forEach(function(k){t+=+k.value||0});if($("mTotal"))$("mTotal").textContent=t+" kcal"}
+function mForm(){
+ $("body").innerHTML='<h2>MAKANAN</h2><div class="card"><div class="ct">Rekod Makanan</div>'+
+ '<div class="row"><div><label>TARIKH</label><input id="mTarikh" type="date" value="'+today()+'"></div><div><label>MASA</label><input id="mMasa" type="time" value="'+nowTime()+'"></div></div>'+
+ '<div id="mSenarai"></div><button type="button" class="plus" id="mTambah">+ Tambah hidangan</button>'+
+ '<div class="mtotal"><span>Jumlah kalori</span><span id="mTotal">0 kcal</span></div>'+
+ '<p class="hint">Kalori dianggar secara automatik daripada diskripsi (nilai purata satu hidangan biasa). Nilai sebenar bergantung pada saiz dan cara masakan, jadi ubah sendiri jika perlu.</p>'+
+ '<button class="p" id="mSimpan">Simpan Makanan</button></div><div id="mRingkas"></div><div class="card"><div class="ct">Sejarah Makanan</div><div id="mHistori"></div></div>';
+ $("mSenarai").appendChild(mBaris());nomborM();
+ $("mTambah").onclick=function(){$("mSenarai").appendChild(mBaris());nomborM();var d=document.querySelectorAll(".m-desc");d[d.length-1].focus()};
+ $("mSimpan").onclick=function(){var b=$("mSimpan"),items=[];
+  document.querySelectorAll(".mrow").forEach(function(r){var d=r.querySelector(".m-desc").value.trim(),k=r.querySelector(".m-kal").value;if(d||k!=="")items.push({desc:d,kalori:k===""?0:+k})});
+  if(!items.length){toast("Isi sekurang-kurangnya satu hidangan");return}
+  var o={action:"kes_makan_simpan",tarikh:$("mTarikh").value,masa:$("mMasa").value,items:items};
+  if(!o.tarikh||!o.masa){toast("Pilih tarikh dan masa");return}
+  b.disabled=true;b.textContent="Menyimpan...";
+  call(o).then(function(j){items.forEach(function(it,i){K.makan.push({id:j.ids[i],tarikh:o.tarikh,masa:o.masa,desc:it.desc,kalori:it.kalori})});simpanCache();toast("Disimpan ✓");gagal(b,"Simpan Makanan");$("mSenarai").innerHTML="";$("mSenarai").appendChild(mBaris());nomborM();jumlahM();dyn()}).catch(function(e){ralat(e);gagal(b,"Simpan Makanan")})}}
+function mDyn(){var t=today(),hari=K.makan.filter(function(x){return x.tarikh===t}),jm=hari.reduce(function(s,x){return s+x.kalori},0),kal=keperluanKalori(),pct=kal?Math.round(jm/kal*100):0;
+ var senam=K.fizikal.filter(function(x){return x.tarikh===t}).reduce(function(s,x){return s+(+x.kalori||0)},0);
+ $("mRingkas").innerHTML='<div class="card"><div class="ct">Hari Ini ('+namaHari(t)+')</div><div class="stats"><div class="st"><small>KALORI DIAMBIL</small><b>'+jm+'</b><i>kcal, '+hari.length+' hidangan</i></div>'+
+  (kal?'<div class="st"><small>KEPERLUAN ANGGARAN</small><b>'+kal+'</b><i>kcal sehari</i></div>':'<div class="st"><small>KEPERLUAN ANGGARAN</small><b>-</b><i>Lengkapkan tetapan di Profail</i></div>')+'</div>'+
+  (kal?'<div class="bar'+(pct>100?" over":"")+'"><div style="width:'+Math.min(100,pct)+'%"></div></div><div class="hint">'+pct+'% daripada keperluan'+(pct>100?" — melebihi "+(jm-kal)+" kcal":" — baki "+(kal-jm)+" kcal")+(senam?". Senaman hari ini ≈ "+senam+" kcal terbakar.":".")+'</div>':"")+'</div>';
+ var s=K.makan.slice().sort(function(a,b){var x=a.tarikh+a.masa,y=b.tarikh+b.masa;return x<y?1:x>y?-1:0}),h="",tr="";
+ s.slice(0,PG.m).forEach(function(x){if(x.tarikh!==tr){tr=x.tarikh;var tot=s.filter(function(y){return y.tarikh===tr}).reduce(function(a,y){return a+y.kalori},0);h+='<div class="dh"><span>'+namaHari(tr)+", "+ftarikh(tr)+'</span><span>'+tot+' kcal</span></div>'}
+  h+='<div class="it"><div><b>'+esc(x.masa)+'</b> · '+esc(x.desc||"(tanpa diskripsi)")+'</div><div style="white-space:nowrap">'+x.kalori+' kcal <button data-id="'+esc(x.id)+'">✕</button></div></div>'});
+ if(s.length>PG.m)h+='<button class="b more" id="mMore">Muat lagi</button>';
+ if(!K.penuh&&K.dimuat)h+='<button class="b more" id="mAll">Muat sejarah lebih lama</button>';
+ $("mHistori").innerHTML=h||'<p class="note" style="margin:0">'+(K.dimuat?"Tiada makanan direkodkan.":"Memuatkan...")+'</p>';
+ if($("mMore"))$("mMore").onclick=function(){PG.m+=20;mDyn()};
+ if($("mAll"))$("mAll").onclick=function(){$("mAll").textContent="Memuatkan...";muat(true).catch(ralat)};
+ document.querySelectorAll("#mHistori button[data-id]").forEach(function(bt){bt.onclick=function(){if(!confirm("Padam hidangan ini?"))return;call({action:"kes_makan_padam",id:bt.dataset.id}).then(function(){K.makan=K.makan.filter(function(x){return x.id!==bt.dataset.id});simpanCache();dyn()}).catch(ralat)}})}
+
+render();
+muat(false).catch(ralat);
+</script></body></html>
