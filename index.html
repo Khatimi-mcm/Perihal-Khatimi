@@ -67,7 +67,8 @@ details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--ac);fo
 .act{display:flex;gap:18px;margin-top:8px}
 .act button{background:none;border:0;font:inherit;font-size:14px;padding:4px 0;cursor:pointer;color:var(--ac);font-weight:600}
 .act .del{color:var(--dn)}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ac);color:#fff;padding:10px 18px;border-radius:99px;display:none;font-size:14px;max-width:90%}
+.ai-box{background:var(--ac2);border:1px solid var(--ac);border-radius:12px;padding:12px;margin-top:10px;font-size:13px;line-height:1.55;white-space:pre-wrap}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ac);color:#fff;padding:10px 18px;border-radius:99px;display:none;font-size:14px;max-width:90%;z-index:9}
 .cnt,.note{color:var(--mu);font-size:13px;margin:14px 0 12px}
 .note{text-align:center}
 .edn{background:var(--ac2);color:var(--ac);padding:8px 12px;border-radius:10px;font-size:13px;margin-top:12px}
@@ -80,18 +81,19 @@ var MAXP=10;
 var newP=[],oldIds=[],rmIds=[],newD=[],oldD=[],rmD=[],pending=0,DATA=[];
 var MAXD=8,MAXMB=5;
 function $(i){return document.getElementById(i)}
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";setTimeout(function(){e.style.display="none"},2500)}
+function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},2600)}
 function opts(sel,all){return (all?'<option value="">Semua</option>':"")+TYPES.map(function(x){return "<option"+(x===sel?" selected":"")+">"+x+"</option>"}).join("")}
 function thumb(id,w){return "https://drive.google.com/thumbnail?id="+encodeURIComponent(id)+"&sz=w"+(w||600)}
 function ids(s){return s?String(s).split(",").filter(Boolean):[]}
 var PW="";try{PW=localStorage.getItem("kh_pw")||sessionStorage.getItem("kh_pw_s")||""}catch(e){}
 function sess(){try{sessionStorage.setItem("kh_pw_s",PW)}catch(e){}}
 function forget(){PW="";try{localStorage.removeItem("kh_pw");sessionStorage.removeItem("kh_pw_s")}catch(e){}}
-function call(o){o.pw=PW;return fetch(API,{method:"POST",body:JSON.stringify(o)}).then(function(r){return r.json()}).then(function(j){if(!j.ok){if(j.auth)forget();var e=new Error(j.error||"Gagal");e.auth=!!j.auth;throw e}return j})}
+function call(o){o.pw=PW;var tamat=new Promise(function(_,t){setTimeout(function(){t(new Error("Masa tamat sambungan."))},30000)});
+return Promise.race([fetch(API,{method:"POST",body:JSON.stringify(o)}).then(function(r){return r.json()}),tamat]).then(function(j){if(!j||!j.ok){if(j&&j.auth)forget();var e=new Error((j&&j.error)||"Gagal");e.auth=!!(j&&j.auth);throw e}return j})}
 function load(){return call({action:"list"}).then(function(j){return j.data})}
-function err(e){if(e.auth)login(e.message);else toast("Ralat: "+e.message)}
+function err(e){if(e&&e.auth)login(e.message);else toast("Ralat: "+((e&&e.message)||e))}
 function login(msg){$("app").innerHTML='<h1>PERIHAL KHATIMI</h1><p class="sub">Sila masukkan kata laluan</p><input type="password" id="pw" placeholder="Kata laluan" autocomplete="current-password"><label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px"><input type="checkbox" id="rm" style="width:auto"> Ingat pada peranti ini</label><button class="p" id="go">Masuk</button><div class="note" id="lm">'+esc(msg||"")+'</div>';
 function go(){var p=$("pw").value;if(!p)return;$("go").disabled=true;$("go").textContent="Menyemak...";PW=p;
 call({action:"semak"}).then(function(){try{if($("rm").checked)localStorage.setItem("kh_pw",p)}catch(e){}sess();home()}).catch(function(e){$("lm").textContent=e.message;$("go").disabled=false;$("go").textContent="Masuk"})}
@@ -118,17 +120,26 @@ document.querySelectorAll("#gal button").forEach(function(b){b.onclick=function(
 function attReset(it){newP=[];rmIds=[];newD=[];rmD=[];pending=0;oldIds=it?ids(it.photo):[];oldD=it?(it.docs||[]):[]}
 function rekod(it){var ed=!!(it&&it.id);attReset(ed?it:null);
 $("app").innerHTML=head("r")+(ed?'<div class="edn">✏️ Menyunting peristiwa. Gambar dan dokumen baharu akan <b>ditambah</b> kepada yang sedia ada. Tekan "Perekodan" untuk batal.</div>':"")+
-'<label>TARIKH</label><input type="date" id="d" value="'+(ed?esc(it.date):today())+'"><label>JENIS MEMORI &amp; KENANGAN</label><select id="t">'+opts(ed?it.type:"")+'</select><label>KETERANGAN</label><textarea id="k" placeholder="Contoh: Hari lahir Yaya">'+(ed?esc(it.desc||""):"")+'</textarea>'+attHTML()+'<button class="p" id="sv">'+(ed?"Simpan Perubahan":"Simpan Peristiwa")+'</button>';
+'<label>TARIKH</label><input type="date" id="d" value="'+(ed?esc(it.date):today())+'"><label>JENIS MEMORI &amp; KENANGAN</label><select id="t">'+opts(ed?it.type:"")+'</select><label>KETERANGAN</label><textarea id="k" placeholder="Contoh: Hari lahir Yaya">'+(ed?esc(it.desc||""):"")+'</textarea>'+
+'<div style="margin-top:8px"><button type="button" class="b" id="aiKlas">✦ Cadang Jenis &amp; Ringkas AI</button><div id="aiKlasBox"></div></div>'+
+attHTML()+'<button class="p" id="sv">'+(ed?"Simpan Perubahan":"Simpan Peristiwa")+'</button>';
 wire();attWire();
-
+$("aiKlas").onclick=function(){var kt=$("k").value.trim(),bt=$("aiKlas");if(!kt){toast("Isi keterangan dahulu");return}
+bt.disabled=true;bt.textContent="Menjana...";
+call({action:"ai_arkib_bantu",mod:"klasifikasi",jenisList:TYPES,keterangan:kt}).then(function(j){var x=j.data||{};
+if(x.jenis_cadangan&&TYPES.indexOf(x.jenis_cadangan)>-1)$("t").value=x.jenis_cadangan;
+$("aiKlasBox").innerHTML='<div class="ai-box"><b>Jenis:</b> '+esc(x.jenis_cadangan||"-")+(x.ringkasan?'<br><b>Ringkasan:</b> '+esc(x.ringkasan):'')+(Array.isArray(x.tag)&&x.tag.length?'<br><b>Tag:</b> '+esc(x.tag.join(", ")):'')+'</div>';
+bt.disabled=false;bt.textContent="✦ Cadang Jenis & Ringkas AI";toast("Cadangan AI sedia ✓")}).catch(function(e){err(e);bt.disabled=false;bt.textContent="✦ Cadang Jenis & Ringkas AI"})};
 $("sv").onclick=function(){var k=$("k").value.trim(),d=$("d").value;
 if(pending>0){toast("Tunggu gambar diproses...");return}
 if(!d){toast("Sila pilih tarikh");return}if(!k&&!total()&&!dcount()){toast("Isi keterangan, gambar atau dokumen");return}
 $("sv").disabled=true;$("sv").textContent="Menyimpan...";
 var o={action:ed?"kemaskini":"simpan",id:ed?it.id:"",date:d,type:$("t").value,desc:k,photos:newP,removeIds:rmIds,docs:newD,removeDocIds:rmD};
 call(o).then(function(){toast(ed?"Dikemaskini ✓":"Disimpan ✓");if(ed)laporan();else rekod()}).catch(function(e){err(e);$("sv").disabled=false;$("sv").textContent=ed?"Simpan Perubahan":"Simpan Peristiwa"})}}
-function laporan(){
-$("app").innerHTML=head("l")+'<div class="row"><div><label>DARI</label><input type="date" id="a"></div><div><label>HINGGA</label><input type="date" id="z"></div></div><label>CARI (cth: yaya)</label><input type="search" id="s" placeholder="Cari keterangan..."><label>JENIS</label><select id="t">'+opts("",true)+'</select><div class="cnt" id="c">Memuatkan...</div><div id="l"></div>';
+  function laporan(){
+$("app").innerHTML=head("l")+'<div class="row"><div><label>DARI</label><input type="date" id="a"></div><div><label>HINGGA</label><input type="date" id="z"></div></div><label>CARI (cth: yaya)</label><input type="search" id="s" placeholder="Cari keterangan..."><label>JENIS</label><select id="t">'+opts("",true)+'</select>'+
+'<div style="margin-top:10px"><div class="addr"><input id="aiQ" placeholder="Tanya AI tentang arkib (cth: bila servis aircond?)"><button type="button" class="b" id="aiCari">✦ Tanya AI</button></div><div id="aiCariBox"></div></div>'+
+'<div class="cnt" id="c">Memuatkan...</div><div id="l"></div>';
 wire();
 function v(i){return $(i).value}
 function draw(){var a=v("a"),z=v("z"),s=v("s").toLowerCase(),t=v("t");
@@ -138,6 +149,10 @@ $("c").textContent=r.length+" peristiwa";
 $("l").innerHTML=r.length?r.map(function(x){var p=ids(x.photo);return '<div class="it"><div class="meta"><span>'+esc(x.date)+'</span><span class="tag">'+esc(x.type)+'</span></div><p>'+esc(x.desc||"")+'</p>'+(p.length?'<div class="pics'+(p.length==1?" one":"")+'">'+p.map(function(id){return '<a href="'+thumb(id,1600)+'" target="_blank"><img loading="lazy" src="'+thumb(id,600)+'" alt=""></a>'}).join("")+'</div>':"")+dlinks(x)+'<div class="act"><button class="ed" data-id="'+esc(x.id)+'">✏️ Sunting</button><button class="del" data-id="'+esc(x.id)+'">Padam</button></div></div>'}).join(""):'<p class="note">Tiada peristiwa dijumpai.</p>';
 document.querySelectorAll(".ed").forEach(function(b){b.onclick=function(){var it=DATA.filter(function(x){return x.id===b.dataset.id})[0];if(it){rekod(it);window.scrollTo(0,0)}}});
 document.querySelectorAll(".del").forEach(function(b){b.onclick=function(){if(confirm("Padam peristiwa ini?"))call({action:"padam",id:b.dataset.id}).then(function(){DATA=DATA.filter(function(x){return x.id!==b.dataset.id});draw();toast("Dipadam")}).catch(function(e){err(e)})}})}
+$("aiCari").onclick=function(){var q=$("aiQ").value.trim(),bt=$("aiCari");if(!q){toast("Taip soalan carian dahulu");return}
+bt.disabled=true;bt.textContent="...";
+call({action:"ai_arkib_bantu",mod:"cari",soalan:q,rekod:DATA.map(function(x){return{date:x.date,type:x.type,desc:x.desc}})}).then(function(j){
+$("aiCariBox").innerHTML='<div class="ai-box">'+esc(j.jawapan||"Tiada jawapan.")+'</div>';bt.disabled=false;bt.textContent="✦ Tanya AI"}).catch(function(e){err(e);bt.disabled=false;bt.textContent="✦ Tanya AI"})};
 ["a","z","s","t"].forEach(function(i){$(i).oninput=draw});
 load().then(function(r){DATA=r||[];draw()}).catch(function(e){if(e.auth)login(e.message);else $("c").textContent="Ralat memuatkan data: "+e.message})}
 
@@ -165,7 +180,7 @@ return (y?y+" tahun":"")+(y&&m?" ":"")+(m?m+" bulan":"")}
 function headA(on){return '<div class="top"><button id="hm">‹ Menu</button></div><h2>ASET DAN PENGURUSAN</h2><div class="tabs"><button id="ta" class="'+(on=="a"?"on":"")+'">Daftar Aset</button><button id="tp" class="'+(on=="p"?"on":"")+'">Pengurusan</button><button id="tl" class="'+(on=="l"?"on":"")+'">Laporan</button></div>'}
 function wireA(){$("hm").onclick=home;$("ta").onclick=function(){asetDaftar()};$("tp").onclick=function(){asetUrus()};$("tl").onclick=asetLaporan}
 function aload(on,fn){$("app").innerHTML=headA(on)+'<p class="note">Memuatkan...</p>';wireA();
-call({action:"aset_list"}).then(function(j){AS=j.data;fn()}).catch(function(e){if(e.auth)login(e.message);else{$("app").innerHTML=headA(on)+'<p class="note">Ralat memuatkan data: '+esc(e.message)+'</p>';wireA()}})}
+call({action:"aset_list"}).then(function(j){AS=j.data;fn()}).catch(function(e){if(e&&e.auth)login(e.message);else{$("app").innerHTML=headA(on)+'<p class="note">Ralat memuatkan data: '+esc((e&&e.message)||e)+'</p>';wireA()}})}
 function afind(id){return AS.aset.filter(function(a){return a.id===id})[0]}
 function acari(q){q=(q||"").toLowerCase();return AS.aset.filter(function(a){return !q||(a.nama+" "+a.jenis+" "+(a.spec||"")).toLowerCase().indexOf(q)>-1}).sort(function(p,q2){return p.nama.toLowerCase()<q2.nama.toLowerCase()?-1:1})}
 
@@ -221,8 +236,10 @@ else document.querySelectorAll("#sl [data-d]").forEach(function(b){b.onclick=fun
 $("sq").oninput=lst;lst()}}
 
 function asetLaporan(){aload("l",function(){
-$("app").innerHTML=headA("l")+'<label>JENIS</label><select id="lj">'+optsL(AS.jenis,"",true)+'</select><label>CARI</label><input type="search" id="lq" placeholder="Nama, jenama, spesifikasi..."><div class="sumr" id="lc"></div><div id="ll"></div>';
+$("app").innerHTML=headA("l")+'<label>JENIS</label><select id="lj">'+optsL(AS.jenis,"",true)+'</select><label>CARI</label><input type="search" id="lq" placeholder="Nama, jenama, spesifikasi..."><div style="margin-top:10px"><button type="button" class="b" id="aiAset">✦ Analisis Aset &amp; Kos AI</button><div id="aiAsetBox"></div></div><div class="sumr" id="lc"></div><div id="ll"></div>';
 wireA();
+$("aiAset").onclick=function(){var bt=$("aiAset");bt.disabled=true;bt.textContent="Menganalisis...";
+call({action:"ai_aset_analisis",aset:AS.aset,servis:AS.servis}).then(function(j){$("aiAsetBox").innerHTML='<div class="ai-box">'+esc(j.rumusan||"Tiada rumusan.")+'</div>';bt.disabled=false;bt.textContent="✦ Analisis Aset & Kos AI";toast("Analisis AI sedia ✓")}).catch(function(e){err(e);bt.disabled=false;bt.textContent="✦ Analisis Aset & Kos AI"})};
 function draw(){var t=$("lj").value,q=$("lq").value.toLowerCase();
 var r=AS.aset.filter(function(a){return(!t||a.jenis===t)&&(!q||(a.nama+" "+(a.spec||"")).toLowerCase().indexOf(q)>-1)}).sort(function(p,q2){return q2.date<p.date?-1:q2.date>p.date?1:0});
 var sum=r.reduce(function(s,a){return s+(a.harga||0)},0);
@@ -238,6 +255,5 @@ return '<div class="it"><div class="meta"><b style="color:var(--tx);font-size:16
 '<div class="act"><button class="ea" data-id="'+esc(x.id)+'">✏️ Sunting</button></div></div>'}).join(""):'<p class="note">Tiada aset dijumpai.</p>';
 document.querySelectorAll(".ea").forEach(function(b){b.onclick=function(){var it=afind(b.dataset.id);if(it){asetDaftar(it);window.scrollTo(0,0)}}})}
 $("lj").oninput=draw;$("lq").oninput=draw;draw()})}
-
-if(PW){$("app").innerHTML='<p class="sub" style="margin-top:80px">Memuatkan...</p>';call({action:"semak"}).then(function(){sess();home()}).catch(function(e){login(e.auth?e.message:"Tiada sambungan: "+e.message)})}else login();
+if(PW){$("app").innerHTML='<p class="sub" style="margin-top:80px">Memuatkan...</p>';call({action:"semak"}).then(function(){sess();home()}).catch(function(e){login(e&&e.auth?e.message:"Tiada sambungan: "+((e&&e.message)||e))})}else login();
 </script></body></html>
