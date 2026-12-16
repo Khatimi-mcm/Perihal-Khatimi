@@ -52,13 +52,12 @@ button.plus{width:100%;margin-top:10px;padding:12px;border:1.5px dashed var(--ac
 .minfo{font-size:12px;color:var(--mu);margin-top:6px;line-height:1.5}
 .minfo b{color:var(--tx)}.minfo .u{color:var(--wn)}
 .mtotal{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:700}
+.ai-box{background:var(--ac2);border:1px solid var(--ac);border-radius:12px;padding:12px;margin-top:10px;font-size:13px;line-height:1.55;white-space:pre-wrap}
 details summary{cursor:pointer;color:var(--ac);font-weight:700;font-size:14px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ac);color:#fff;padding:10px 18px;border-radius:99px;display:none;font-size:14px;max-width:90%;z-index:9}
 .more{width:100%;margin-top:8px}
 </style></head><body><div class="w" id="app"></div><div class="toast" id="toast"></div>
 <script>
-// ===== Anggaran kalori daripada diskripsi (nilai anggaran bagi 1 hidangan biasa) =====
-// [nama-nama alternatif dipisahkan |, kcal, bendera ('d' = minuman), kuantiti lalai]
 var FOODS=[
 ["nasi putih|nasi|nasi kosong",260],["nasi lemak",500],["nasi goreng|nasi goreng kampung|nasi goreng cina|nasi goreng ayam",600],
 ["nasi ayam|nasi ayam hainan|chicken rice",600],["nasi kandar",800],["nasi campur",700],
@@ -99,7 +98,6 @@ var _idx=null;
 function _build(){_idx=[];FOODS.forEach(function(f){f[0].split("|").forEach(function(a){_idx.push({t:a.split(" "),k:f[1],d:f[2]==="d",dq:f[3]||1,n:a})})});_idx.sort(function(a,b){return b.t.length-a.t.length})}
 function _num(t){if(t===undefined)return null;if(/^\d+([.,]\d+)?$/.test(t))return parseFloat(t.replace(",","."));var m=t.match(/^(\d+)\/(\d+)$/);if(m)return +m[1]/+m[2];m=t.match(/^x(\d+)$|^(\d+)x$/);if(m)return +(m[1]||m[2]);if(NUMW.hasOwnProperty(t))return NUMW[t];if(SE.hasOwnProperty(t))return 1;return null}
 function _match(tk,i){for(var j=0;j<_idx.length;j++){var a=_idx[j],ok=i+a.t.length<=tk.length;for(var x=0;ok&&x<a.t.length;x++)if(tk[i+x]!==a.t[x])ok=false;if(ok)return a}return null}
-// Mengembalikan {jumlah, item:[{n,q,k}], tidakDikenali:[]}
 function anggarKalori(teks){
  if(!_idx)_build();
  var tk=String(teks||"").toLowerCase().replace(/½/g," ½ ").replace(/[^a-z0-9\u00bd\/.,\s]/g," ").replace(/[,.](?!\d)/g," ").replace(/(^|\D)[,.]/g,"$1 ").replace(/\s+/g," ").trim().split(" ").filter(Boolean);
@@ -124,7 +122,6 @@ function anggarKalori(teks){
  var jumlah=0;res.forEach(function(r){r.kal=Math.round(r.q*r.k);jumlah+=r.kal});
  return{jumlah:Math.round(jumlah),item:res,tidakDikenali:unk}}
 
-// ===== Sambungan & kata laluan (sama seperti halaman lain) =====
 var API="https://script.google.com/macros/s/AKfycbw8oj5z2EWh4W97daQnheHjDZEy9F1MSvkICTAEqK6eYTEvE5StJ-zPkno378zrWNfM/exec";
 function dapatPW(){try{return sessionStorage.getItem("kh_pw_s")||localStorage.getItem("kh_pw")||""}catch(e){return ""}}
 function keLogin(){window.location.href="./"}
@@ -138,7 +135,7 @@ function nowTime(){var d=new Date();return p2(d.getHours())+":"+p2(d.getMinutes(
 function ftarikh(s){var p=String(s||"").split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:""}
 var HARI=["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"];
 function namaHari(s){var d=new Date(s+"T00:00:00");return isNaN(d)?"":HARI[d.getDay()]}
-function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},2600)}
+function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},2800)}
 function n1(x){return (Math.round(x*10)/10).toFixed(1)}
 function call(o){o.pw=dapatPW();
  if(!o.pw){keLogin();return Promise.reject(new Error("Sila log masuk."))}
@@ -148,18 +145,18 @@ function call(o){o.pw=dapatPW();
   if(!j||!j.ok)throw new Error((j&&j.error)||"Ralat pelayan.");
   return j})}
 
-// ===== Data & cache setempat =====
-var bSentuh=false;
-var K={profil:[],tetapan:{},fizikal:[],makan:[],penuh:false,dimuat:false},TAB="p",PG={s:10,f:20,m:20};
+var bSentuh=false, aiRumusanTeks="";
+var K={profil:[],makmal:[],tetapan:{},fizikal:[],makan:[],penuh:false,dimuat:false},TAB="p",PG={s:10,mk:10,f:20,m:20};
 function simpanCache(){try{localStorage.setItem("kh_kes",JSON.stringify(K))}catch(e){}}
-try{var c=JSON.parse(localStorage.getItem("kh_kes")||"null");if(c&&c.profil){K=c;K.dimuat=false}}catch(e){}
+try{var c=JSON.parse(localStorage.getItem("kh_kes")||"null");if(c&&c.profil){K=Object.assign({makmal:[]},c);K.dimuat=false}}catch(e){}
 function sejakLalai(){var d=new Date();d.setDate(d.getDate()-180);return iso(d)}
-function muat(penuh){return call({action:"kes_list",sejak:penuh?"":sejakLalai()}).then(function(j){K=j.data;K.dimuat=true;simpanCache();dyn()})}
+function muat(penuh){return call({action:"kes_list",sejak:penuh?"":sejakLalai()}).then(function(j){K=Object.assign({makmal:[]},j.data);K.dimuat=true;simpanCache();dyn()})}
 function ralat(e){if(e&&e.message&&e.message.indexOf("log masuk")<0)toast("Ralat: "+e.message)}
 
-// ===== Pengiraan kesihatan =====
 function profilTertib(){return K.profil.slice().sort(function(a,b){return a.tarikh<b.tarikh?-1:a.tarikh>b.tarikh?1:0})}
+function makmalTertib(){return (K.makmal||[]).slice().sort(function(a,b){return a.tarikh<b.tarikh?-1:a.tarikh>b.tarikh?1:0})}
 function terkini(){var p=profilTertib();return p.length?p[p.length-1]:null}
+function makmalTerkini(){var m=makmalTertib();return m.length?m[m.length-1]:null}
 function sehingga(tarikh){var h=null;profilTertib().forEach(function(e){if(e.tarikh<=tarikh)h=e});return h}
 function bmi(b,t){return t>0?b/Math.pow(t/100,2):0}
 function katBMI(v){if(v<18.5)return["Kurang berat","wn"];if(v<25)return["Normal","ok"];if(v<30)return["Berlebihan berat","wn"];return["Obes","dn"]}
@@ -167,10 +164,15 @@ function umur(){var l=K.tetapan.lahir;if(!l)return 0;var d=new Date(l+"T00:00:00
 function keperluanKalori(){var e=terkini(),j=K.tetapan.jantina,u=umur();if(!e||!j||!u)return 0;
  var bmr=10*e.berat+6.25*e.tinggi-5*u+(j==="L"?5:-161),f={1:1.2,2:1.375,3:1.55,4:1.725}[K.tetapan.aktiviti||"2"]||1.375;return Math.round(bmr*f/10)*10}
 function riskPinggang(p){var j=K.tetapan.jantina;if(!p||!j)return null;var had=j==="L"?90:80;return p>=had?["Berisiko (≥"+had+" cm)","dn"]:["Dalam had ("+had+" cm)","ok"]}
+function statusTD(s,d){if(!s||!d)return null;if(s>=140||d>=90)return["Tinggi","dn"];if(s>=120||d>=80)return["Pratingkat tinggi","wn"];return["Normal","ok"]}
+function statusGlukosa(g){if(g===""||g===null||g===undefined)return null;if(g>=7.0)return["Tinggi (≥7.0)","dn"];if(g>=5.6)return["Pradiabetes (5.6-6.9)","wn"];return["Normal (<5.6)","ok"]}
+function statusA1c(a){if(a===""||a===null||a===undefined)return null;if(a>=6.5)return["Tinggi (≥6.5%)","dn"];if(a>=5.7)return["Pradiabetes (5.7-6.4%)","wn"];return["Normal (<5.7%)","ok"]}
+function statusLDL(l){if(l===""||l===null||l===undefined)return null;if(l>=4.1)return["Tinggi (≥4.1)","dn"];if(l>=2.6)return["Sempadan/Tinggi","wn"];return["Optimum (<2.6)","ok"]}
+function statusHDL(h){if(h===""||h===null||h===undefined)return null;var had=K.tetapan.jantina==="P"?1.3:1.0;return h<had?["Rendah (<"+had+")","wn"]:["Baik","ok"]}
+function statusTrig(t){if(t===""||t===null||t===undefined)return null;if(t>=2.3)return["Tinggi (≥2.3)","dn"];if(t>=1.7)return["Sempadan (1.7-2.2)","wn"];return["Normal (<1.7)","ok"]}
 
-// ===== Rangka halaman =====
 function render(){
- $("app").innerHTML='<a class="back" href="./">‹ Menu Utama</a><h1>KESIHATAN</h1><p class="sub">Profail, gerakan fizikal dan makanan</p>'+
+ $("app").innerHTML='<a class="back" href="./">‹ Menu Utama</a><h1>KESIHATAN</h1><p class="sub">Profail, makmal darah, gerakan fizikal, makanan &amp; AI</p>'+
  '<div class="tabs"><button id="tp" class="'+(TAB=="p"?"on":"")+'">Profail</button><button id="tf" class="'+(TAB=="f"?"on":"")+'">Fizikal</button><button id="tm" class="'+(TAB=="m"?"on":"")+'">Makanan</button></div><div id="body"></div>'+
  '<p class="hint" style="text-align:center">Maklumat ini sebagai panduan sahaja, bukan diagnosis. Rujuk doktor atau pegawai pemakanan untuk nasihat perubatan.</p>';
  $("tp").onclick=function(){TAB="p";render()};$("tf").onclick=function(){TAB="f";render()};$("tm").onclick=function(){TAB="m";render()};
@@ -179,21 +181,29 @@ function render(){
 function dyn(){if(!$("body"))return;if(TAB=="p")pDyn();else if(TAB=="f")fDyn();else mDyn()}
 function gagal(btn,teks){btn.disabled=false;btn.textContent=teks}
 
-// ===== 1. PROFAIL KESIHATAN =====
 function pForm(){var e=terkini(),s=K.tetapan;
- $("body").innerHTML='<h2>PROFAIL KESIHATAN</h2>'+
- '<div class="card"><div class="ct">Rekod Ukuran Baharu</div>'+
+ $("body").innerHTML='<h2>PROFAIL &amp; MAKLUMAT KESIHATAN</h2>'+
+ '<div class="card"><div class="ct">Rekod Ukuran &amp; Tekanan Darah</div>'+
  '<div class="row"><div><label>BERAT (kg)</label><input id="pBerat" type="number" step="0.1" inputmode="decimal" placeholder="0.0"></div><div><label>TARIKH</label><input id="pTarikh" type="date" value="'+today()+'"></div></div>'+
  '<div class="row"><div><label>TINGGI (cm)</label><input id="pTinggi" type="number" step="0.1" inputmode="decimal" placeholder="cm" value="'+(e?e.tinggi:"")+'"></div><div><label>LILIT PINGGANG (cm)</label><input id="pPinggang" type="number" step="0.1" inputmode="decimal" placeholder="cm"></div></div>'+
- '<details style="margin-top:12px"><summary>Maklumat tambahan (pilihan)</summary><div class="row"><div><label>TEKANAN DARAH (sistolik)</label><input id="pSis" type="number" inputmode="numeric" placeholder="120"></div><div><label>(diastolik)</label><input id="pDia" type="number" inputmode="numeric" placeholder="80"></div></div><label>CATATAN</label><input id="pCat" placeholder="Contoh: selepas bersenam"></details>'+
- '<button class="p" id="pSimpan">Simpan Ukuran</button></div>'+
+ '<div class="row"><div><label>TEKANAN DARAH (sistolik)</label><input id="pSis" type="number" inputmode="numeric" placeholder="120"></div><div><label>DIASTOLIK (mmHg)</label><input id="pDia" type="number" inputmode="numeric" placeholder="80"></div></div>'+
+ '<label>CATATAN</label><input id="pCat" placeholder="Contoh: pagi sebelum sarapan / selepas larian">'+
+ '<button class="p" id="pSimpan">Simpan Ukuran &amp; TD</button></div>'+
+ '<div class="card"><div class="ct">Glukosa Darah &amp; Profil Lipid (Kolesterol)</div>'+
+ '<div class="row"><div><label>TARIKH UJIAN</label><input id="mkTarikh" type="date" value="'+today()+'"></div><div><label>GLUKOSA PUASA (mmol/L)</label><input id="mkGlu" type="number" step="0.1" inputmode="decimal" placeholder="cth: 5.2"></div></div>'+
+ '<div class="row"><div><label>HbA1c (%)</label><input id="mkA1c" type="number" step="0.1" inputmode="decimal" placeholder="cth: 5.5"></div><div><label>TRIGLISERIDA (mmol/L)</label><input id="mkTrig" type="number" step="0.1" inputmode="decimal" placeholder="cth: 1.2"></div></div>'+
+ '<div class="row"><div><label>HDL (mmol/L)</label><input id="mkHdl" type="number" step="0.01" inputmode="decimal" placeholder="cth: 1.3"></div><div><label>LDL (mmol/L)</label><input id="mkLdl" type="number" step="0.01" inputmode="decimal" placeholder="cth: 2.5"></div></div>'+
+ '<label>CATATAN MAKMAL</label><input id="mkCat" placeholder="Contoh: puasa 10 jam, klinik kesihatan">'+
+ '<button class="p" id="mkSimpan">Simpan Bacaan Makmal</button></div>'+
  '<div id="pRingkas"></div>'+
+ '<div class="card"><div class="ct">Rumusan &amp; Pemerhatian AI</div><p class="hint" style="margin-top:0">Menilai aliran berat, tekanan darah, glukosa puasa, HbA1c, lipid, aktiviti fizikal &amp; pemakanan.</p><button class="b" style="width:100%" id="aiRingkasBtn">✦ Jana Rumusan AI</button>'+(aiRumusanTeks?'<div class="ai-box" id="aiRingkasBox">'+esc(aiRumusanTeks)+'</div>':'<div id="aiRingkasBox"></div>')+'</div>'+
  '<div class="card"><div class="ct">Bandingkan Perubahan</div><div class="row"><div><label>DARI TARIKH</label><input id="bDari" type="date"></div><div><label>HINGGA TARIKH</label><input id="bHingga" type="date"></div></div><div id="pBeza" style="margin-top:8px"></div></div>'+
  '<details class="card"><summary>Tetapan profil (jantina, umur, aktiviti)</summary><div class="row"><div><label>JANTINA</label><select id="tJantina"><option value="">-</option><option value="L"'+(s.jantina==="L"?" selected":"")+'>Lelaki</option><option value="P"'+(s.jantina==="P"?" selected":"")+'>Perempuan</option></select></div><div><label>TARIKH LAHIR</label><input id="tLahir" type="date" value="'+esc(s.lahir||"")+'"></div></div>'+
  '<label>TAHAP AKTIVITI HARIAN</label><select id="tAkt"><option value="1">Jarang bersenam (kerja duduk)</option><option value="2">Ringan (1-3 hari seminggu)</option><option value="3">Sederhana (3-5 hari seminggu)</option><option value="4">Aktif (6-7 hari seminggu)</option></select>'+
  '<label>SASARAN BERAT (kg, pilihan)</label><input id="tSasaran" type="number" step="0.1" inputmode="decimal" value="'+esc(s.sasaran&&s.sasaran!=="NaN"?s.sasaran:"")+'">'+
- '<button class="p" id="tSimpan">Simpan Tetapan</button><p class="hint">Jantina dan umur digunakan untuk menilai lilit pinggang dan menganggar keperluan kalori harian.</p></details>'+
- '<div class="card"><div class="ct">Sejarah Ukuran</div><div id="pSejarah"></div></div>';
+ '<button class="p" id="tSimpan">Simpan Tetapan</button><p class="hint">Jantina dan umur digunakan untuk menilai lilit pinggang, HDL dan keperluan kalori harian.</p></details>'+
+ '<div class="card"><div class="ct">Sejarah Bacaan Makmal</div><div id="mkSejarah"></div></div>'+
+ '<div class="card"><div class="ct">Sejarah Ukuran &amp; Tekanan Darah</div><div id="pSejarah"></div></div>';
  $("tAkt").value=s.aktiviti||"2";
  $("bDari").oninput=function(){bSentuh=true;pBeza()};$("bHingga").oninput=function(){bSentuh=true;pBeza()};
  $("pSimpan").onclick=function(){var b=$("pSimpan");
@@ -202,35 +212,71 @@ function pForm(){var e=terkini(),s=K.tetapan;
   b.disabled=true;b.textContent="Menyimpan...";
   call(o).then(function(j){K.profil=K.profil.filter(function(x){return x.tarikh!==o.tarikh});
    K.profil.push({id:j.id,tarikh:o.tarikh,berat:+o.berat,tinggi:+o.tinggi,pinggang:o.pinggang===""?"":+o.pinggang,sis:o.sis===""?"":+o.sis,dia:o.dia===""?"":+o.dia,catatan:o.catatan});
-   simpanCache();toast("Disimpan ✓");$("pBerat").value="";$("pPinggang").value="";$("pSis").value="";$("pDia").value="";$("pCat").value="";gagal(b,"Simpan Ukuran");dyn()}).catch(function(e){ralat(e);gagal(b,"Simpan Ukuran")})};
+   simpanCache();toast("Disimpan ✓");$("pBerat").value="";$("pPinggang").value="";$("pSis").value="";$("pDia").value="";$("pCat").value="";gagal(b,"Simpan Ukuran & TD");dyn()}).catch(function(e){ralat(e);gagal(b,"Simpan Ukuran & TD")})};
+ $("mkSimpan").onclick=function(){var b=$("mkSimpan");
+  var o={action:"kes_makmal_simpan",tarikh:$("mkTarikh").value,glukosaPuasa:$("mkGlu").value,hba1c:$("mkA1c").value,hdl:$("mkHdl").value,ldl:$("mkLdl").value,trigliserida:$("mkTrig").value,catatan:$("mkCat").value.trim()};
+  if(!o.tarikh){toast("Pilih tarikh ujian");return}
+  b.disabled=true;b.textContent="Menyimpan...";
+  call(o).then(function(j){K.makmal=(K.makmal||[]).filter(function(x){return x.tarikh!==o.tarikh});
+   K.makmal.push({id:j.id,tarikh:o.tarikh,glukosaPuasa:o.glukosaPuasa===""?"":+o.glukosaPuasa,hba1c:o.hba1c===""?"":+o.hba1c,hdl:o.hdl===""?"":+o.hdl,ldl:o.ldl===""?"":+o.ldl,trigliserida:o.trigliserida===""?"":+o.trigliserida,catatan:o.catatan});
+   simpanCache();toast("Makmal disimpan ✓");$("mkGlu").value="";$("mkA1c").value="";$("mkHdl").value="";$("mkLdl").value="";$("mkTrig").value="";$("mkCat").value="";gagal(b,"Simpan Bacaan Makmal");dyn()}).catch(function(e){ralat(e);gagal(b,"Simpan Bacaan Makmal")})};
  $("tSimpan").onclick=function(){var b=$("tSimpan");b.disabled=true;b.textContent="Menyimpan...";
   var o={action:"kes_tetapan_simpan",jantina:$("tJantina").value,lahir:$("tLahir").value,aktiviti:$("tAkt").value,sasaran:$("tSasaran").value};
-  call(o).then(function(){K.tetapan={jantina:o.jantina,lahir:o.lahir,aktiviti:o.aktiviti,sasaran:o.sasaran};simpanCache();toast("Tetapan disimpan ✓");gagal(b,"Simpan Tetapan");dyn()}).catch(function(e){ralat(e);gagal(b,"Simpan Tetapan")})}}
-function pDyn(){var e=terkini(),R=$("pRingkas");
- if(!e){R.innerHTML='<div class="card"><p class="note" style="margin:0">'+(K.dimuat?"Belum ada ukuran. Rekod ukuran pertama anda di atas.":"Memuatkan...")+'</p></div>'}
- else{var b=bmi(e.berat,e.tinggi),kb=katBMI(b),rp=riskPinggang(e.pinggang),h=e.tinggi/100,lo=18.5*h*h,hi=24.9*h*h,kal=keperluanKalori();
-  var wh=e.pinggang?e.pinggang/e.tinggi:0,wk=wh?(wh<0.5?["Baik (<0.5)","ok"]:wh<0.6?["Risiko meningkat","wn"]:["Risiko tinggi","dn"]):null;
-  var bp=(e.sis&&e.dia)?e.sis+"/"+e.dia:"";
-  R.innerHTML='<div class="card"><div class="ct">Ringkasan Semasa <span class="hint" style="font-weight:400">('+ftarikh(e.tarikh)+')</span></div><div class="stats">'+
-  '<div class="st"><small>BERAT</small><b>'+n1(e.berat)+' kg</b>'+(K.tetapan.sasaran&&+K.tetapan.sasaran?'<i>Sasaran '+n1(+K.tetapan.sasaran)+' kg ('+(e.berat>+K.tetapan.sasaran?"lebih "+n1(e.berat-K.tetapan.sasaran):"cukup / kurang "+n1(K.tetapan.sasaran-e.berat))+' kg)</i>':"")+'</div>'+
-  '<div class="st"><small>TINGGI</small><b>'+n1(e.tinggi)+' cm</b></div>'+
-  '<div class="st"><small>BMI</small><b>'+n1(b)+'</b><i><span class="chip '+kb[1]+'">'+kb[0]+'</span></i></div>'+
-  '<div class="st"><small>LILIT PINGGANG</small><b>'+(e.pinggang?n1(e.pinggang)+" cm":"-")+'</b>'+(rp?'<i><span class="chip '+rp[1]+'">'+rp[0]+'</span></i>':(e.pinggang?'<i>Isi jantina dalam tetapan untuk penilaian</i>':""))+'</div>'+
-  (wk?'<div class="st"><small>NISBAH PINGGANG:TINGGI</small><b>'+wh.toFixed(2)+'</b><i><span class="chip '+wk[1]+'">'+wk[0]+'</span></i></div>':"")+
-  '<div class="st"><small>JULAT BERAT SIHAT</small><b>'+n1(lo)+" - "+n1(hi)+'</b><i>kg (BMI 18.5 - 24.9)</i></div>'+
-  (kal?'<div class="st"><small>KEPERLUAN KALORI</small><b>≈ '+kal.toLocaleString("en-US")+'</b><i>kcal sehari (anggaran)</i></div>':"")+
-  (bp?'<div class="st"><small>TEKANAN DARAH</small><b>'+bp+'</b><i><span class="chip '+(e.sis>=140||e.dia>=90?"dn":"ok")+'">'+(e.sis>=140||e.dia>=90?"Tinggi":"Biasa")+'</span></i></div>':"")+
-  '</div></div>'}
+  call(o).then(function(){K.tetapan={jantina:o.jantina,lahir:o.lahir,aktiviti:o.aktiviti,sasaran:o.sasaran};simpanCache();toast("Tetapan disimpan ✓");gagal(b,"Simpan Tetapan");dyn()}).catch(function(e){ralat(e);gagal(b,"Simpan Tetapan")})};
+ $("aiRingkasBtn").onclick=function(){var b=$("aiRingkasBtn");b.disabled=true;b.textContent="Menjana rumusan AI...";
+  var e=terkini(),mk=makmalTerkini(),d=new Date();d.setDate(d.getDate()-6);var mula=iso(d);
+  var m7=K.fizikal.filter(function(x){return x.tarikh>=mula}).reduce(function(s,x){return s+x.minit},0);
+  var k7=K.makan.filter(function(x){return x.tarikh>=mula}).reduce(function(s,x){return s+x.kalori},0);
+  call({action:"kes_ai_ringkas",ringkasan:{tetapan:K.tetapan,umur:umur(),profilTerkini:e,makmalTerkini:mk,fizikal7HariMinit:m7,makan7HariKalori:k7}}).then(function(j){
+   aiRumusanTeks=j.rumusan||"";$("aiRingkasBox").innerHTML='<div class="ai-box">'+esc(aiRumusanTeks)+'</div>';gagal(b,"✦ Jana Rumusan AI");toast("Rumusan AI sedia ✓")
+  }).catch(function(err){ralat(err);gagal(b,"✦ Jana Rumusan AI")})}}
+ function pDyn(){var e=terkini(),mk=makmalTerkini(),R=$("pRingkas");
+ if(!e&&!mk){R.innerHTML='<div class="card"><p class="note" style="margin:0">'+(K.dimuat?"Belum ada ukuran atau bacaan makmal. Rekod data pertama anda di atas.":"Memuatkan...")+'</p></div>'}
+ else{var h="";
+  if(e){var b=bmi(e.berat,e.tinggi),kb=katBMI(b),rp=riskPinggang(e.pinggang),hh=e.tinggi/100,lo=18.5*hh*hh,hi=24.9*hh*hh,kal=keperluanKalori(),td=statusTD(e.sis,e.dia);
+   var wh=e.pinggang?e.pinggang/e.tinggi:0,wk=wh?(wh<0.5?["Baik (<0.5)","ok"]:wh<0.6?["Risiko meningkat","wn"]:["Risiko tinggi","dn"]):null;
+   h+='<div class="card"><div class="ct">Ringkasan Ukuran &amp; TD <span class="hint" style="font-weight:400">('+ftarikh(e.tarikh)+')</span></div><div class="stats">'+
+   '<div class="st"><small>BERAT</small><b>'+n1(e.berat)+' kg</b>'+(K.tetapan.sasaran&&+K.tetapan.sasaran?'<i>Sasaran '+n1(+K.tetapan.sasaran)+' kg ('+(e.berat>+K.tetapan.sasaran?"lebih "+n1(e.berat-K.tetapan.sasaran):"cukup / kurang "+n1(K.tetapan.sasaran-e.berat))+' kg)</i>':"")+'</div>'+
+   '<div class="st"><small>TINGGI</small><b>'+n1(e.tinggi)+' cm</b></div>'+
+   '<div class="st"><small>BMI</small><b>'+n1(b)+'</b><i><span class="chip '+kb[1]+'">'+kb[0]+'</span></i></div>'+
+   '<div class="st"><small>TEKANAN DARAH</small><b>'+(e.sis&&e.dia?e.sis+"/"+e.dia:"-")+'</b>'+(td?'<i><span class="chip '+td[1]+'">'+td[0]+'</span></i>':"")+'</div>'+
+   '<div class="st"><small>LILIT PINGGANG</small><b>'+(e.pinggang?n1(e.pinggang)+" cm":"-")+'</b>'+(rp?'<i><span class="chip '+rp[1]+'">'+rp[0]+'</span></i>':(e.pinggang?'<i>Isi jantina untuk penilaian</i>':""))+'</div>'+
+   (wk?'<div class="st"><small>NISBAH PINGGANG:TINGGI</small><b>'+wh.toFixed(2)+'</b><i><span class="chip '+wk[1]+'">'+wk[0]+'</span></i></div>':"")+
+   '<div class="st"><small>JULAT BERAT SIHAT</small><b>'+n1(lo)+" - "+n1(hi)+'</b><i>kg (BMI 18.5 - 24.9)</i></div>'+
+   (kal?'<div class="st"><small>KEPERLUAN KALORI</small><b>≈ '+kal.toLocaleString("en-US")+'</b><i>kcal sehari (anggaran)</i></div>':"")+
+   '</div></div>'}
+  if(mk){var sg=statusGlukosa(mk.glukosaPuasa),sa=statusA1c(mk.hba1c),sl=statusLDL(mk.ldl),sh=statusHDL(mk.hdl),st=statusTrig(mk.trigliserida);
+   h+='<div class="card"><div class="ct">Glukosa Darah &amp; Lipid Terkini <span class="hint" style="font-weight:400">('+ftarikh(mk.tarikh)+')</span></div><div class="stats">'+
+   '<div class="st"><small>GLUKOSA PUASA</small><b>'+(mk.glukosaPuasa!==""?n1(mk.glukosaPuasa)+"<span style=\"font-size:12px\"> mmol/L</span>":"-")+'</b>'+(sg?'<i><span class="chip '+sg[1]+'">'+sg[0]+'</span></i>':"")+'</div>'+
+   '<div class="st"><small>HbA1c</small><b>'+(mk.hba1c!==""?n1(mk.hba1c)+"%":"-")+'</b>'+(sa?'<i><span class="chip '+sa[1]+'">'+sa[0]+'</span></i>':"")+'</div>'+
+   '<div class="st"><small>LDL (KOLESTEROL JAHAT)</small><b>'+(mk.ldl!==""?mk.ldl+"<span style=\"font-size:12px\"> mmol/L</span>":"-")+'</b>'+(sl?'<i><span class="chip '+sl[1]+'">'+sl[0]+'</span></i>':"")+'</div>'+
+   '<div class="st"><small>HDL (KOLESTEROL BAIK)</small><b>'+(mk.hdl!==""?mk.hdl+"<span style=\"font-size:12px\"> mmol/L</span>":"-")+'</b>'+(sh?'<i><span class="chip '+sh[1]+'">'+sh[0]+'</span></i>':"")+'</div>'+
+   '<div class="st"><small>TRIGLISERIDA</small><b>'+(mk.trigliserida!==""?mk.trigliserida+"<span style=\"font-size:12px\"> mmol/L</span>":"-")+'</b>'+(st?'<i><span class="chip '+st[1]+'">'+st[0]+'</span></i>':"")+'</div>'+
+   '</div>'+(mk.catatan?'<div class="hint">'+esc(mk.catatan)+'</div>':'')+'</div>'}
+  R.innerHTML=h}
  var p=profilTertib();
  if(p.length&&(!bSentuh||!$("bHingga").value)){$("bHingga").value=p[p.length-1].tarikh;$("bDari").value=p[0].tarikh}
  pBeza();
+ var mks=makmalTertib().slice().reverse(),mh="";
+ mks.slice(0,PG.mk).forEach(function(x){var r=[];
+  if(x.glukosaPuasa!=="")r.push("Glukosa puasa "+n1(x.glukosaPuasa)+" mmol/L");
+  if(x.hba1c!=="")r.push("HbA1c "+n1(x.hba1c)+"%");
+  if(x.ldl!=="")r.push("LDL "+x.ldl);
+  if(x.hdl!=="")r.push("HDL "+x.hdl);
+  if(x.trigliserida!=="")r.push("Trigliserida "+x.trigliserida);
+  mh+='<div class="it"><div><b>'+ftarikh(x.tarikh)+'</b> · '+esc(r.join(" · ")||"Rekod makmal")+(x.catatan?'<small>'+esc(x.catatan)+'</small>':'')+'</div><button data-mk="'+esc(x.id)+'">✕</button></div>'});
+ if(mks.length>PG.mk)mh+='<button class="b more" id="mkMore">Muat lagi</button>';
+ $("mkSejarah").innerHTML=mh||'<p class="note" style="margin:0">Tiada rekod makmal.</p>';
+ if($("mkMore"))$("mkMore").onclick=function(){PG.mk+=10;pDyn()};
+ document.querySelectorAll("#mkSejarah button[data-mk]").forEach(function(bt){bt.onclick=function(){if(!confirm("Padam bacaan makmal ini?"))return;call({action:"kes_makmal_padam",id:bt.dataset.mk}).then(function(){K.makmal=(K.makmal||[]).filter(function(x){return x.id!==bt.dataset.mk});simpanCache();dyn()}).catch(ralat)}});
  var s=p.slice().reverse(),h="";
  s.slice(0,PG.s).forEach(function(x){h+='<div class="it"><div><b>'+ftarikh(x.tarikh)+'</b> · '+n1(x.berat)+' kg · BMI '+n1(bmi(x.berat,x.tinggi))+'<small>'+(x.pinggang?"Pinggang "+n1(x.pinggang)+" cm":"")+(x.sis?(x.pinggang?" · ":"")+"TD "+x.sis+"/"+x.dia:"")+(x.catatan?" · "+esc(x.catatan):"")+'</small></div><button data-id="'+esc(x.id)+'">✕</button></div>'});
  if(s.length>PG.s)h+='<button class="b more" id="pMore">Muat lagi</button>';
  $("pSejarah").innerHTML=h||'<p class="note" style="margin:0">Tiada rekod.</p>';
  if($("pMore"))$("pMore").onclick=function(){PG.s+=10;pDyn()};
  document.querySelectorAll("#pSejarah button[data-id]").forEach(function(bt){bt.onclick=function(){if(!confirm("Padam ukuran ini?"))return;call({action:"kes_profil_padam",id:bt.dataset.id}).then(function(){K.profil=K.profil.filter(function(x){return x.id!==bt.dataset.id});simpanCache();dyn()}).catch(ralat)}})}
-function delta(label,a,b,unit,naik,turun,dp){var d=b-a,ad=Math.abs(d),cls=ad<0.05?"same":d>0?"up":"down",tanda=ad<0.05?"":d>0?"+":"−",ikon=ad<0.05?"":d>0?"▲ ":"▼ ",ket=ad<0.05?"Tiada perubahan":d>0?naik:turun;
+
+function delta(label,a,b,unit,naik,turun){var d=b-a,ad=Math.abs(d),cls=ad<0.05?"same":d>0?"up":"down",tanda=ad<0.05?"":d>0?"+":"−",ikon=ad<0.05?"":d>0?"▲ ":"▼ ",ket=ad<0.05?"Tiada perubahan":d>0?naik:turun;
  return '<div class="delta"><div>'+label+'<br><small class="hint">'+n1(a)+' → '+n1(b)+' '+unit+'</small></div><div style="text-align:right"><b class="'+cls+'">'+tanda+n1(ad)+' '+unit+'</b><br><small class="'+cls+'">'+ikon+ket+'</small></div></div>'}
 function pBeza(){var d1=$("bDari").value,d2=$("bHingga").value,R=$("pBeza");
  if(!K.profil.length){R.innerHTML='<p class="hint">Rekod sekurang-kurangnya satu ukuran dahulu.</p>';return}
@@ -242,9 +288,9 @@ function pBeza(){var d1=$("bDari").value,d2=$("bHingga").value,R=$("pBeza");
  h+=delta("Beza BMI",bmi(a.berat,a.tinggi),bmi(b.berat,b.tinggi),"","Naik","Turun");
  if(a.pinggang&&b.pinggang)h+=delta("Beza Lilit Pinggang",a.pinggang,b.pinggang,"cm","Bertambah","Berkurang");
  else h+='<div class="delta"><div>Beza Lilit Pinggang</div><small class="hint">Lilit pinggang tiada pada salah satu tarikh.</small></div>';
+ if(a.sis&&b.sis&&a.dia&&b.dia)h+='<div class="delta"><div>Tekanan Darah<br><small class="hint">'+a.sis+'/'+a.dia+' → '+b.sis+'/'+b.dia+' mmHg</small></div><div style="text-align:right"><b>'+(b.sis-a.sis>=0?"+":"")+(b.sis-a.sis)+' / '+(b.dia-a.dia>=0?"+":"")+(b.dia-a.dia)+'</b></div></div>';
  R.innerHTML=h}
 
-// ===== 2. GERAKAN FIZIKAL =====
 var AKT=[["Larian",9],["Berjalan pantas (Briskwalk)",4.3],["Berjalan santai",3],["Senaman kekuatan (Strength)",5],["Berbasikal",7.5],["Berenang",6],["HIIT / Kardio",8],["Yoga / Regangan",2.5],["Sukan (badminton, bola, dll)",7],["Lain-lain",4]];
 function kalBakar(akt,minit){var e=terkini(),m=0;AKT.forEach(function(a){if(a[0]===akt)m=a[1]});return(e&&m&&minit>0)?Math.round(m*e.berat*minit/60):""}
 function fForm(){
@@ -275,19 +321,23 @@ function fDyn(){var tahun=today(),d=new Date();d.setDate(d.getDate()-6);var mula
  if($("fAll"))$("fAll").onclick=function(){$("fAll").textContent="Memuatkan...";muat(true).catch(ralat)};
  document.querySelectorAll("#fSenarai button[data-id]").forEach(function(bt){bt.onclick=function(){if(!confirm("Padam aktiviti ini?"))return;call({action:"kes_fizikal_padam",id:bt.dataset.id}).then(function(){K.fizikal=K.fizikal.filter(function(x){return x.id!==bt.dataset.id});simpanCache();dyn()}).catch(ralat)}})}
 
-// ===== 3. MAKANAN =====
 function mBaris(){var d=document.createElement("div");d.className="mrow";d.dataset.manual="0";
  d.innerHTML='<label class="mno">HIDANGAN</label><input class="m-desc" placeholder="Contoh: 2 keping roti canai, teh tarik" autocomplete="off"><div class="minfo"></div>'+
- '<div class="row" style="margin-top:6px;align-items:flex-end"><div><label>KALORI (kcal)</label><input class="m-kal" type="number" inputmode="numeric" placeholder="auto"></div><button type="button" class="b m-auto" style="flex:0 0 auto">↺ Auto</button><button type="button" class="b m-del" style="flex:0 0 auto">✕</button></div>';
+ '<div class="row" style="margin-top:6px;align-items:flex-end"><div><label>KALORI (kcal)</label><input class="m-kal" type="number" inputmode="numeric" placeholder="auto"></div><button type="button" class="b m-auto" style="flex:0 0 auto">↺ Auto</button><button type="button" class="b m-ai" style="flex:0 0 auto">✦ AI</button><button type="button" class="b m-del" style="flex:0 0 auto">✕</button></div>';
  var desc=d.querySelector(".m-desc"),kal=d.querySelector(".m-kal"),info=d.querySelector(".minfo");
  function kemas(){var r=anggarKalori(desc.value);
   if(d.dataset.manual!=="1")kal.value=(desc.value.trim()&&r.jumlah>0)?r.jumlah:"";
   var h="";if(r.item.length)h+=r.item.map(function(i){return (i.q!==1?"<b>"+(Math.round(i.q*10)/10)+"×</b> ":"")+esc(i.n)+" <b>"+i.kal+"</b>"}).join(" + ");
-  if(r.tidakDikenali.length)h+=(h?"<br>":"")+'<span class="u">Tidak dikenali: '+esc(r.tidakDikenali.join(", "))+' — tulis nama lain atau isi kalori sendiri.</span>';
+  if(r.tidakDikenali.length)h+=(h?"<br>":"")+'<span class="u">Tidak dikenali: '+esc(r.tidakDikenali.join(", "))+' — guna butang ✦ AI atau isi sendiri.</span>';
   info.innerHTML=h;jumlahM()}
  desc.oninput=function(){kemas()};
  kal.oninput=function(){d.dataset.manual=kal.value===""?"0":"1";jumlahM()};
  d.querySelector(".m-auto").onclick=function(){d.dataset.manual="0";kemas()};
+ d.querySelector(".m-ai").onclick=function(){var t=desc.value.trim(),bt=d.querySelector(".m-ai");if(!t){toast("Isi nama hidangan dahulu");return}
+  bt.disabled=true;bt.textContent="...";
+  call({action:"kes_ai_makanan",teks:t}).then(function(j){var x=j.data||{};if(x.kalori){kal.value=Math.round(x.kalori);d.dataset.manual="1"}
+   info.innerHTML='<span style="color:var(--ac)"><b>AI:</b> '+(x.kalori?Math.round(x.kalori)+' kcal':'-')+(x.protein_g!=null?' · P '+x.protein_g+'g · K '+x.karb_g+'g · L '+x.lemak_g+'g':'')+(x.catatan?' — '+esc(x.catatan):'')+'</span>';
+   jumlahM();bt.disabled=false;bt.textContent="✦ AI";toast("Anggaran AI dikemas kini ✓")}).catch(function(e){ralat(e);bt.disabled=false;bt.textContent="✦ AI"})};
  d.querySelector(".m-del").onclick=function(){if(document.querySelectorAll(".mrow").length>1){d.remove();nomborM();jumlahM()}else{desc.value="";d.dataset.manual="0";kemas()}};
  return d}
 function nomborM(){document.querySelectorAll(".mrow").forEach(function(r,i){r.querySelector(".mno").textContent="HIDANGAN "+(i+1)})}
@@ -297,7 +347,7 @@ function mForm(){
  '<div class="row"><div><label>TARIKH</label><input id="mTarikh" type="date" value="'+today()+'"></div><div><label>MASA</label><input id="mMasa" type="time" value="'+nowTime()+'"></div></div>'+
  '<div id="mSenarai"></div><button type="button" class="plus" id="mTambah">+ Tambah hidangan</button>'+
  '<div class="mtotal"><span>Jumlah kalori</span><span id="mTotal">0 kcal</span></div>'+
- '<p class="hint">Kalori dianggar secara automatik daripada diskripsi (nilai purata satu hidangan biasa). Nilai sebenar bergantung pada saiz dan cara masakan, jadi ubah sendiri jika perlu.</p>'+
+ '<p class="hint">Kalori dianggar automatik daripada kamus tempatan atau tekan <b>✦ AI</b> untuk anggaran nutrisi &amp; makro lebih terperinci.</p>'+
  '<button class="p" id="mSimpan">Simpan Makanan</button></div><div id="mRingkas"></div><div class="card"><div class="ct">Sejarah Makanan</div><div id="mHistori"></div></div>';
  $("mSenarai").appendChild(mBaris());nomborM();
  $("mTambah").onclick=function(){$("mSenarai").appendChild(mBaris());nomborM();var d=document.querySelectorAll(".m-desc");d[d.length-1].focus()};
@@ -322,7 +372,6 @@ function mDyn(){var t=today(),hari=K.makan.filter(function(x){return x.tarikh===
  if($("mMore"))$("mMore").onclick=function(){PG.m+=20;mDyn()};
  if($("mAll"))$("mAll").onclick=function(){$("mAll").textContent="Memuatkan...";muat(true).catch(ralat)};
  document.querySelectorAll("#mHistori button[data-id]").forEach(function(bt){bt.onclick=function(){if(!confirm("Padam hidangan ini?"))return;call({action:"kes_makan_padam",id:bt.dataset.id}).then(function(){K.makan=K.makan.filter(function(x){return x.id!==bt.dataset.id});simpanCache();dyn()}).catch(ralat)}})}
-
 render();
 muat(false).catch(ralat);
 </script></body></html>
