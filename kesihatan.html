@@ -227,7 +227,7 @@ function pForm(){var e=terkini(),s=K.tetapan;
   var e=terkini(),mk=makmalTerkini(),d=new Date();d.setDate(d.getDate()-6);var mula=iso(d);
   var m7=K.fizikal.filter(function(x){return x.tarikh>=mula}).reduce(function(s,x){return s+x.minit},0);
   var k7=K.makan.filter(function(x){return x.tarikh>=mula}).reduce(function(s,x){return s+x.kalori},0);
-  call({action:"kes_ai_ringkas",ringkasan:{tetapan:K.tetapan,umur:umur(),profilTerkini:e,makmalTerkini:mk,fizikal7HariMinit:m7,makan7HariKalori:k7}}).then(function(j){
+  call({action:"kes_ai_ringkas",ringkasan:{tetapan:{jantina:K.tetapan.jantina,aktiviti:K.tetapan.aktiviti,sasaran:K.tetapan.sasaran},umur:umur(),profilTerkini:e,makmalTerkini:mk,fizikal7HariMinit:m7,makan7HariKalori:k7}}).then(function(j){
    aiRumusanTeks=j.rumusan||"";$("aiRingkasBox").innerHTML='<div class="ai-box">'+esc(aiRumusanTeks)+'</div>';gagal(b,"✦ Jana Rumusan AI");toast("Rumusan AI sedia ✓")
   }).catch(function(err){ralat(err);gagal(b,"✦ Jana Rumusan AI")})}}
  function pDyn(){var e=terkini(),mk=makmalTerkini(),R=$("pRingkas");
