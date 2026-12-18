@@ -608,6 +608,9 @@
   .kembali-menu { display: inline-block; margin-bottom: 8px; color: var(--primary); font-weight: 700; font-size: 14px; text-decoration: none; }
   .ang-row { display: grid; grid-template-columns: 22px 1fr 100px 30px; gap: 6px; align-items: center; margin-bottom: 8px; }
   .ang-row input { margin-bottom: 0; min-height: 42px; padding: 8px 10px; font-size: 15px; }
+  .ang-bayar { grid-column: 2 / 4; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-top: -2px; cursor: pointer; }
+  .ang-bayar input.ang-tick { width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; flex: 0 0 20px; accent-color: #15803d; }
+  .ang-bayar.sudah { color: #15803d; font-weight: 700; }
   .ang-no { font-size: 13px; font-weight: 700; color: var(--muted); }
   .ang-x { background: var(--danger-soft); color: var(--danger); border: 1px solid #f5b5b5; border-radius: 8px; height: 32px; font-weight: 700; cursor: pointer; padding: 0; }
   .ang-ringkas .row { margin: 4px 0; font-size: 14px; }
@@ -1875,14 +1878,38 @@
     angPaparBulan();
   }
 
-  function angBinaBaris(nama, amaun) {
+  function angFormatTarikh(iso) {
+    const p = String(iso || '').split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : '';
+  }
+
+  function angPaparTick(row) {
+    const bayar = row.dataset.bayar || '';
+    const label = row.querySelector('.ang-bayar');
+    row.querySelector('.ang-tick').checked = !!bayar;
+    label.classList.toggle('sudah', !!bayar);
+    label.querySelector('.ang-tarikh').textContent = bayar ? 'Dibayar ' + angFormatTarikh(bayar) : 'Tanda sebagai dibayar';
+  }
+
+  function angTick(cb) {
+    const row = cb.closest('.ang-row');
+    row.dataset.bayar = cb.checked ? dapatTarikhSemasaTempatan() : '';
+    angPaparTick(row);
+    angKira();
+    document.getElementById('angInfo').textContent = 'Tanda dibayar diubah. Tekan Simpan Anggaran untuk menyimpan.';
+  }
+
+  function angBinaBaris(nama, amaun, bayar) {
     const div = document.createElement('div');
     div.className = 'ang-row';
+    div.dataset.bayar = bayar || '';
     div.innerHTML = `
       <span class="ang-no"></span>
       <input type="text" class="ang-nama" placeholder="Contoh: Kereta" value="${esc(nama)}" oninput="angKira()">
       <input type="number" class="ang-amaun" inputmode="decimal" placeholder="0.00" value="${amaun === '' ? '' : esc(amaun)}" oninput="angKira()">
-      <button type="button" class="ang-x" onclick="angBuang(this)">✕</button>`;
+      <button type="button" class="ang-x" onclick="angBuang(this)">✕</button>
+      <label class="ang-bayar"><input type="checkbox" class="ang-tick" onchange="angTick(this)"><span class="ang-tarikh"></span></label>`;
+    angPaparTick(div);
     return div;
   }
 
@@ -1892,8 +1919,8 @@
     });
   }
 
-  function angTambah(nama = '', amaun = '') {
-    document.getElementById('angSenarai').appendChild(angBinaBaris(nama, amaun));
+  function angTambah(nama = '', amaun = '', bayar = '') {
+    document.getElementById('angSenarai').appendChild(angBinaBaris(nama, amaun, bayar));
     angNomborSemula();
     if (nama === '' && amaun === '') angKira();
   }
@@ -1921,7 +1948,7 @@
     document.getElementById('angPendapatan').value = pendapatan === '' ? '' : String(pendapatan);
     document.getElementById('angSenarai').innerHTML = '';
     if (items.length === 0) angTambah();
-    else items.forEach(it => angTambah(it.nama, it.amaun));
+    else items.forEach(it => angTambah(it.nama, it.amaun, it.bayar || ''));
     angNomborSemula();
     angKira();
     angKotor = false;
@@ -1931,7 +1958,7 @@
     const kunci = angKunci();
     const baris = anggaranData.filter(r => r.bulan === kunci);
     const p = baris.find(r => r.jenis === 'PENDAPATAN');
-    const items = baris.filter(r => r.jenis === 'BELANJA').map(r => ({ nama: r.nama, amaun: r.amaun }));
+    const items = baris.filter(r => r.jenis === 'BELANJA').map(r => ({ nama: r.nama, amaun: r.amaun, bayar: r.bayar }));
     angIsiBorang(p ? p.amaun : '', items);
     document.getElementById('angInfo').textContent = baris.length
       ? 'Anggaran ' + NAMA_BULAN[Number(document.getElementById('angBulan').value)] + ' ' + document.getElementById('angTahun').value + ' telah disimpan.'
@@ -1965,7 +1992,7 @@
       const amaunTeks = r.querySelector('.ang-amaun').value.trim();
       if (!nama && amaunTeks === '') return;
       if (!nama) { ralat = true; return; }
-      items.push({ nama: nama, amaun: parseFloat(amaunTeks) || 0 });
+      items.push({ nama: nama, amaun: parseFloat(amaunTeks) || 0, bayar: r.dataset.bayar || '' });
     });
     if (ralat) { tunjukStatus('', 'Sila isi nama bagi setiap item yang ada amaun.', 'err'); return; }
     const btn = document.getElementById('btnAngSimpan');
